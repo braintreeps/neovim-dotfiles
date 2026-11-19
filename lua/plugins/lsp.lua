@@ -156,6 +156,9 @@ return {
                 kotlin = {
                     servers = { "kotlin_lsp" },
                 },
+                java = {
+                    tools = { "jdtls" },
+                },
                 python = {
                     servers = { "basedpyright" },
                     tools = { "ruff" },
