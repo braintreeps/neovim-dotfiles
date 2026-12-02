@@ -85,6 +85,9 @@ jobs:
       - name: Check LSP contract
         run: nvim --headless -l scripts/ci/check_contract.lua
 
+      - name: Check Python venv lookups
+        run: nvim --headless -l scripts/ci/check_python.lua
+
       - name: Check lockfiles
         run: nvim --headless -l scripts/ci/check_lockfiles.lua
 
