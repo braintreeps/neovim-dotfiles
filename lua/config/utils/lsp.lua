@@ -4,6 +4,15 @@ local M = {}
 
 -- Tracks what filetypes we've completed on-demand LSP setup for
 local processed_filetypes = {}
+-- Filetypes that asked for tooling this session (a subset of processed_filetypes)
+local tooling_filetypes = {}
+
+--- Whether buffers of `ft` requested on-demand tooling this session.
+---@param ft string
+---@return boolean
+function M.requested_tooling(ft)
+    return tooling_filetypes[ft] == true
+end
 
 ---@param gems table<string, string> gem_name -> lsp_server_name
 ---@param lsp_opts table
@@ -45,6 +54,7 @@ function M.ensure_for_filetype(ft, lsp_opts)
     if not config then
         return
     end
+    tooling_filetypes[ft] = true
 
     vim.defer_fn(function()
         -- Install mason tools
