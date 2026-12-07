@@ -11,6 +11,19 @@ local function java_executable(version)
     return java_executables[version] or nil
 end
 
+-- jdtls 1.62.0 moved to Eclipse platform bundles that require Java 25 (org.eclipse.core.filesystem
+-- and others); earlier releases run on Java 21. Mason only offers the latest jdtls, but it never
+-- upgrades an existing install, so check the installed version.
+local function jdtls_needs_java_25(jdtls_dir)
+    local core = vim.fn.glob(jdtls_dir .. "plugins/org.eclipse.jdt.ls.core_*.jar", false, true)[1]
+    local major, minor = (core or ""):match("org%.eclipse%.jdt%.ls%.core_(%d+)%.(%d+)%.")
+    if not major then
+        return true -- unknown layout: assume a current release
+    end
+    major, minor = tonumber(major), tonumber(minor)
+    return major > 1 or (major == 1 and minor >= 62)
+end
+
 return {
     "mfussenegger/nvim-jdtls",
     ft = "java",
@@ -21,23 +34,30 @@ return {
                 return
             end
             local jvmArg = "-javaagent:" .. jdtls_dir .. "lombok.jar"
-            -- Mason only offers the latest jdtls, and current releases refuse to start on JDK 21.
-            local server_java = java_executable("25")
-            if not server_java then
-                vim.schedule(function()
-                    vim.notify(
-                        "jdtls needs JDK 25 to run, and none was found through mise.\n"
-                            .. "Install it with `mise install java@25` and reopen the file.\n"
-                            .. "Projects can still target older Java versions.",
-                        vim.log.levels.WARN,
-                        { title = "jdtls" }
-                    )
-                end)
-                return
-            end
-
             local cmd = { jdtls_dir .. "bin/jdtls", "--jvm-arg=" .. jvmArg }
-            table.insert(cmd, 2, "--java-executable=" .. server_java)
+
+            if jdtls_needs_java_25(jdtls_dir) then
+                local server_java = java_executable("25")
+                if not server_java then
+                    vim.schedule(function()
+                        vim.notify(
+                            "jdtls needs JDK 25 to run, and none was found through mise.\n"
+                                .. "Install it with `mise install java@25` and reopen the file.\n"
+                                .. "Projects can still target older Java versions.",
+                            vim.log.levels.WARN,
+                            { title = "jdtls" }
+                        )
+                    end)
+                    return
+                end
+                table.insert(cmd, 2, "--java-executable=" .. server_java)
+            else
+                -- Older installs keep running on JDK 21 (or the default java), so they don't need JDK 25.
+                local java_21_path = java_executable("21")
+                if java_21_path then
+                    table.insert(cmd, 2, "--java-executable=" .. java_21_path)
+                end
+            end
 
             local runtimes = {}
             for _, version in ipairs({ "11", "17", "21", "25" }) do

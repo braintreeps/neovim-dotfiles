@@ -19,7 +19,7 @@ This config comes pre-configured with LSP support for:
 
 - **Bash/Shell scripts** (`bashls`)
 - **Go** (`gopls`)
-- **Java** (`jdtls`, started by nvim-jdtls; the Mason package is installed on first use. It needs JDK 25 from mise to run: `mise install java@25`. Projects can still target older Java versions)
+- **Java** (`jdtls`, started by nvim-jdtls; the Mason package is installed on first use. jdtls 1.62 and newer need JDK 25 from mise to run: `mise install java@25`. Older installs keep running on JDK 21. Projects can still target older Java versions)
 - **Kotlin** (`kotlin_lsp`, needs a JDK 17 or newer; a mise-managed JDK is found automatically)
 - **Lua** (`lua_ls`)
 - **Python** (`basedpyright`)
