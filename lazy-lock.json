@@ -13,7 +13,7 @@
   "eyeliner.nvim": { "branch": "main", "commit": "108f4e39029a8bfc102e75cd3f47b454466ba6c7", "source": "lazy_jumpliner_recipe" },
   "fidget.nvim": { "branch": "main", "commit": "9e0201673e08e997e7cf52afca5565c70bd117f3" },
   "friendly-snippets": { "branch": "main", "commit": "7a1c9f7897a4eb078b157a04c7af81e5869215b1" },
-  "gem_install.nvim": { "branch": "main", "commit": "6fba6260e77b1787d0e1142948326489fba20a70" },
+  "gem_install.nvim": { "branch": "main", "commit": "d4af6a9c46bee3d5c7441fadf8ad57b143f88570" },
   "gitlinker.nvim": { "branch": "master", "commit": "cc59f732f3d043b626c8702cb725c82e54d35c25" },
   "gitsigns.nvim": { "branch": "main", "commit": "c932f605baf74156ecfd2f6de4e498cdb815e310" },
   "groovyindent-unix": { "branch": "master", "commit": "d6fca576272cc13fd747ff47a82b75b9e9586866" },
