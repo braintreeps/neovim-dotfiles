@@ -10,8 +10,7 @@ Treesitter is a parser generator tool that builds syntax trees for source code. 
 - **Intelligent text objects** - Better understanding of code structure for navigation and selection
 - **Incremental parsing** - Fast updates as you type with minimal performance impact
 - **Language-agnostic approach** - Consistent experience across all supported programming languages
-- **Enhanced code folding** - Structure-aware code folding based on syntax
-- **Better indentation** - Context-aware automatic indentation
+- **Incremental selection** - Neovim's built-in `an`/`in` grow and shrink a visual selection by syntax node (`:help v_an`)
 
 Think of it as having a deep understanding of your code's structure, enabling much smarter editing features.
 
@@ -179,14 +178,7 @@ Once configured, you can use treesitter text objects for precise selections:
 ### Performance Issues?
 1. Check parser status: `:checkhealth nvim-treesitter`
 2. Turn off highlighting for the current buffer: `:lua vim.treesitter.stop()`
-3. Reduce parser features in config:
-```lua
-opts = {
-  highlight = { enable = true },
-  indent = { enable = false },      -- Disable if causing issues
-  fold = { enable = false },        -- Disable if causing issues
-}
-```
+3. Turn off highlighting for a language, or lower the file size limit, with `highlight.disable` in `lua/plugins/treesitter.lua`
 
 ### Wrong Language Detection?
 1. Check file extension is correct
