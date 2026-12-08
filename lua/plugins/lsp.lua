@@ -95,13 +95,6 @@ return {
                 -- Ruby LSP servers are not managed by mason
                 ruby_lsp = {
                     mason = false,
-                    -- nvim-lspconfig's version (in the pinned commit) compares cmd_cwd, which is unset on
-                    -- a client that started with no other clients present, so the next Ruby buffer in the
-                    -- project started a second ruby_lsp. Upstream now compares name and root_dir, as here;
-                    -- drop this once lazy-lock.json pins a newer nvim-lspconfig.
-                    reuse_client = function(client, config)
-                        return client.name == config.name and client.root_dir == config.root_dir
-                    end,
                     -- The rubocop server lints and formats. ruby-lsp's RuboCop add-on would
                     -- report every offense a second time and offer a second formatter.
                     init_options = { formatter = "none", linters = {} },
