@@ -105,6 +105,9 @@ return {
                     on_init = function(client)
                         client.server_capabilities.semanticTokensProvider = nil
                     end,
+                    -- Replaces nvim-lspconfig's on_attach, which turns on codelens. Its reference
+                    -- lenses run `client.showReferences`, a command Neovim does not define.
+                    on_attach = function() end,
                 },
                 tflint = {
                     root_dir = function(bufnr, on_dir)
