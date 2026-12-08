@@ -40,14 +40,29 @@ return {
         keys = {
             { "<Leader>bl", "<cmd>Gitsigns toggle_current_line_blame<CR>", desc = "Toggle Line Blame" },
             { "<leader>gB", "<cmd>Gitsigns toggle_current_line_blame<CR>", desc = "Toggle Line Blame" },
-            { "]h", "<cmd>Gitsigns next_hunk<CR>", desc = "Next git hunk" },
-            { "[h", "<cmd>Gitsigns prev_hunk<CR>", desc = "Prev git hunk" },
+            { "]h", "<cmd>Gitsigns nav_hunk next<CR>", desc = "Next git hunk" },
+            { "[h", "<cmd>Gitsigns nav_hunk prev<CR>", desc = "Prev git hunk" },
             { "ih", ":<C-U>Gitsigns select_hunk<CR>", desc = "Select git hunk", mode = { "o", "x" } },
             { "<leader>gr", "<cmd>Gitsigns reset_hunk<CR>", desc = "[g]it [r]eset hunk" },
             { "<leader>gR", "<cmd>Gitsigns reset_buffer<CR>", desc = "[g]it [R]eset buffer" },
             { "<leader>gs", "<cmd>Gitsigns stage_hunk<CR>", desc = "[g]it [s]tage hunk" },
             { "<leader>gS", "<cmd>Gitsigns stage_buffer<CR>", desc = "[g]it [S]tage buffer" },
-            { "<leader>gu", "<cmd>Gitsigns undo_stage_hunk<CR>", desc = "[g]it [u]nstage hunk" },
+            {
+                "<leader>gu",
+                function()
+                    -- stage_hunk unstages a staged hunk, but stages an unstaged one under the cursor.
+                    local gs = require("gitsigns")
+                    local lnum = vim.api.nvim_win_get_cursor(0)[1]
+                    for _, hunk in ipairs(gs.get_hunks() or {}) do
+                        local first = hunk.added.start
+                        if lnum >= first and lnum <= first + math.max(hunk.added.count, 1) - 1 then
+                            return vim.notify("The hunk under the cursor is not staged", vim.log.levels.WARN)
+                        end
+                    end
+                    gs.stage_hunk()
+                end,
+                desc = "[g]it [u]nstage hunk",
+            },
             { "<leader>gd", "<cmd>Gitsigns diffthis<CR>", desc = "[g]it [d]iff this" },
             { "<leader>gD", '<cmd>Gitsigns diffthis "~"<CR>', desc = "[g]it [D]iff this ~" },
             { "<leader>gi", "<cmd>Gitsigns preview_hunk_inline<CR>", desc = "[g]it [i]nspect hunk" },
