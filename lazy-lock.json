@@ -56,7 +56,7 @@
   "snacks.nvim": { "branch": "main", "commit": "e620d0144be6c3fba16026e94a98d4a56d56f1d1" },
   "splitjoin.vim": { "branch": "main", "commit": "659635fd768d8061b0db89a1ecb4611718a41277" },
   "statuscol.nvim": { "branch": "main", "commit": "887b8a03ea3804628505c9002fd07bd06a3db2e0", "source": "lazy_ufo_recipe" },
-  "super_lazy.nvim": { "branch": "main", "commit": "d72b5070cf270ca856e04125f519774bf7ebce15" },
+  "super_lazy.nvim": { "branch": "main", "commit": "fd3e962fb3eed77f50e3a314c5af841a70f12f4a" },
   "tabular": { "branch": "master", "commit": "12437cd1b53488e24936ec4b091c9324cafee311" },
   "targets.vim": { "branch": "master", "commit": "6325416da8f89992b005db3e4517aaef0242602e" },
   "telescope-colorscheme-persist.nvim": { "branch": "master", "commit": "534fc370ab67df14efee9c6ac4440015ac197ef6" },
