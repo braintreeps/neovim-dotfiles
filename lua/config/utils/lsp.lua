@@ -84,8 +84,33 @@ function M.java_home(versions)
     end
 end
 
+--- Filetype -> LSP servers expected to attach to its buffers. Filled by setup_fallback_keymaps.
+---@type table<string, string[]>
+local expected_servers = {}
+
+--- Returns a keymap rhs that explains why an LSP keymap does nothing in this buffer.
+---@param bufnr integer
+---@return function
+local function lsp_unavailable(bufnr)
+    return function()
+        local ft = vim.bo[bufnr].filetype
+        local servers = expected_servers[ft] or {}
+        local expected = #servers > 0 and (" (expected " .. table.concat(servers, ", ") .. ")") or ""
+        vim.notify(
+            ("No language server is attached for %s%s, so LSP keymaps do nothing here. It may still be starting, or it failed to start: see :LspInfo and :LspLog."):format(
+                ft,
+                expected
+            ),
+            vim.log.levels.WARN,
+            { title = "LSP" }
+        )
+    end
+end
+
+--- Sets the LSP keymaps for a buffer. With `fallback`, keymaps that need a server notify
+--- instead (see setup_fallback_keymaps); keymaps marked `works_without_lsp` are set as usual.
 -- stylua: ignore
-local function on_attach(_client, bufnr, opts)
+local function on_attach(_client, bufnr, opts, fallback)
     --- Sets keymaps with default options
     --- @param modes string|string[]
     --- @param lhs string
@@ -98,6 +123,12 @@ local function on_attach(_client, bufnr, opts)
         end
         local defaults = { noremap = true, silent = true, buffer = bufnr }
         local local_opts = vim.tbl_deep_extend("force", defaults, set_opts or {})
+        local works_without_lsp = local_opts.works_without_lsp
+        local_opts.works_without_lsp = nil
+        if fallback and not works_without_lsp then
+            rhs = lsp_unavailable(bufnr)
+            local_opts.desc = local_opts.desc and (local_opts.desc .. " (no LSP attached)")
+        end
 
         vim.keymap.set(modes, lhs, rhs, local_opts)
     end
@@ -163,7 +194,7 @@ local function on_attach(_client, bufnr, opts)
         "n",
         opts.keymap.lsp_info,
         '<cmd>LspInfo<cr>',
-        { desc = "LSP: server [i]nfo" }
+        { desc = "LSP: server [i]nfo", works_without_lsp = true }
     )
     set(
         "n",
@@ -182,31 +213,31 @@ local function on_attach(_client, bufnr, opts)
         "n",
         opts.keymap.jump_to_prev_diagnostic,
         function() vim.diagnostic.jump({ count = -1, float = true }) end,
-        { desc = "LSP: jump to previous [d]iagnostic" }
+        { desc = "LSP: jump to previous [d]iagnostic", works_without_lsp = true }
     )
     set(
         "n",
         opts.keymap.jump_to_next_diagnostic,
         function() vim.diagnostic.jump({ count = 1, float = true }) end,
-        { desc = "LSP: jump to next [d]iagnostic" }
+        { desc = "LSP: jump to next [d]iagnostic", works_without_lsp = true }
     )
     set(
         "n",
         opts.keymap.diagnostic_explain,
         vim.diagnostic.open_float,
-        { desc = "LSP: [d]iagnostic [e]xplain" }
+        { desc = "LSP: [d]iagnostic [e]xplain", works_without_lsp = true }
     )
     set(
         "n",
         opts.keymap.diagnostics_to_quickfix,
         vim.diagnostic.setloclist,
-        { desc = "LSP: add buffer diagnostics to [q]uickfix" }
+        { desc = "LSP: add buffer diagnostics to [q]uickfix", works_without_lsp = true }
     )
     set(
         "n",
         opts.keymap.toggle_diagnostics,
         function() vim.diagnostic.enable(not vim.diagnostic.is_enabled()) end,
-        { desc = "[d]iagnostics [t]oggle" }
+        { desc = "[d]iagnostics [t]oggle", works_without_lsp = true }
     )
 
     -- Refactoring
@@ -250,6 +281,52 @@ local function on_attach(_client, bufnr, opts)
         vim.lsp.buf.workspace_symbol,
         { desc = "LSP: [w]orkspace [s]ymbol" }
     )
+end
+
+--- Sets fallback LSP keymaps in buffers whose filetype expects a language server, so the keys
+--- explain that no server is attached instead of doing nothing (or erroring). When a server
+--- attaches, on_attach replaces them; when the last one detaches, they come back.
+---@param opts table nvim-lspconfig opts (uses `keymap`)
+---@param servers_by_ft table<string, string[]> filetype -> servers expected to attach
+function M.setup_fallback_keymaps(opts, servers_by_ft)
+    expected_servers = servers_by_ft
+
+    local function apply(buf)
+        if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].buftype ~= "" then
+            return
+        end
+        if not expected_servers[vim.bo[buf].filetype] then
+            return
+        end
+        if #vim.lsp.get_clients({ bufnr = buf }) > 0 then
+            return -- a server is attached; don't overwrite its keymaps
+        end
+        on_attach(nil, buf, opts, true)
+    end
+
+    local group = vim.api.nvim_create_augroup("lsp_fallback_keymaps", { clear = true })
+    vim.api.nvim_create_autocmd("FileType", {
+        group = group,
+        callback = function(ev)
+            apply(ev.buf)
+        end,
+    })
+    vim.api.nvim_create_autocmd("LspDetach", {
+        group = group,
+        callback = function(ev)
+            -- The detaching client is still listed during LspDetach, so check afterwards.
+            vim.schedule(function()
+                apply(ev.buf)
+            end)
+        end,
+    })
+
+    -- This runs after startup, so buffers opened from the command line already had FileType.
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_is_loaded(buf) then
+            apply(buf)
+        end
+    end
 end
 
 function M.setup_on_attach(opts)

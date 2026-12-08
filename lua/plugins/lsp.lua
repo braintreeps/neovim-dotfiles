@@ -128,6 +128,11 @@ return {
                 yamlls = { mason = "yaml-language-server" },
                 ts_ls = { mason = "typescript-language-server" },
             },
+            -- Servers started outside `filetype_tooling`, by filetype. Their buffers get the same
+            -- fallback keymaps (a notification when no server is attached) as filetype_tooling's.
+            external_servers = {
+                java = { "jdtls" }, -- started by nvim-jdtls in lua/plugins/java.lua
+            },
             -- `filetype_tooling`: per-filetype workflow tooling installed on demand
             -- when a buffer of that filetype is opened. Each entry can have:
             --   servers — LSP server names (must exist as keys in `server_defs`)
@@ -201,6 +206,16 @@ return {
 
             -- Pass opts to the on_attach function to be able to customize keymaps
             Utils.lsp.setup_on_attach(opts)
+            -- Filetypes whose buffers get fallback LSP keymaps until a server attaches
+            local servers_by_ft = vim.deepcopy(opts.external_servers or {})
+            for ft, tooling in pairs(opts.filetype_tooling or {}) do
+                local servers = vim.list_extend({}, tooling.servers or {})
+                vim.list_extend(servers, vim.tbl_values(tooling.gems or {}))
+                if #servers > 0 then
+                    servers_by_ft[ft] = vim.list_extend(servers_by_ft[ft] or {}, servers)
+                end
+            end
+            Utils.lsp.setup_fallback_keymaps(opts, servers_by_ft)
             vim.diagnostic.config(vim.deepcopy(opts.diagnostics))
 
             -- Add FileType autocmd for lazy tooling installation
