@@ -50,13 +50,27 @@ local function check_executables()
         { "gem", "ruby-lsp and rubocop through gem_install" },
         { "mise", "Java runtimes in lua/plugins/java.lua" },
         { "terraform", "terraform formatting" },
-        { "sqlfluff", "SQL formatting" },
+        {
+            "sqlfluff",
+            "SQL formatting",
+            -- Same lookup as the formatter in lua/plugins/formatting.lua.
+            find = function()
+                return require("config.utils.python").find_executable("sqlfluff")
+            end,
+        },
         { "gh", "GitHub links in lua/config/keymaps.lua" },
         { "lazygit", "the Lazygit integration" },
     }
     for _, tool in ipairs(optional) do
-        if vim.fn.executable(tool[1]) == 1 then
-            health.ok(tool[1] .. " found")
+        local path
+        if tool.find then
+            path = tool.find()
+        elseif vim.fn.executable(tool[1]) == 1 then
+            path = tool[1]
+        end
+        if path then
+            local where = path ~= tool[1] and (" at " .. vim.fn.fnamemodify(path, ":~")) or ""
+            health.ok(tool[1] .. " found" .. where)
         else
             health.info(("%s not found (optional, needed for %s)"):format(tool[1], tool[2]))
         end
