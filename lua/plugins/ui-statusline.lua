@@ -48,7 +48,7 @@ return {
             diagnostics_message.default = {
                 colors = {
                     error = utils.extract_color_from_hllist({ "fg", "sp" }, { "DiagnosticError" }, "#e32636"),
-                    warning = utils.extract_color_from_hllist({ "fg", "sp" }, { "DiagnosticWarn" }, "#ffa500"),
+                    warn = utils.extract_color_from_hllist({ "fg", "sp" }, { "DiagnosticWarn" }, "#ffa500"),
                     info = utils.extract_color_from_hllist({ "fg", "sp" }, { "DiagnosticInfo" }, "#ffffff"),
                     hint = utils.extract_color_from_hllist({ "fg", "sp" }, { "DiagnosticHint" }, "#273faf"),
                 },
@@ -145,7 +145,6 @@ return {
             end
 
             local new_conf = vim.tbl_deep_extend("force", conf, {
-                theme = "inkline",
                 options = {
                     ignore_focus = { "neo-tree" },
                 },
