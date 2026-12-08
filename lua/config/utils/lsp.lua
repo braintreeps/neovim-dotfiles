@@ -77,16 +77,19 @@ end
 local java_homes = {}
 
 --- Returns the home of the first mise-managed JDK among `versions`, or nil when mise has none.
+--- Only found JDKs are cached, so a JDK installed mid-session is picked up on the next lookup.
 ---@param versions string[]
 ---@return string?
 function M.java_home(versions)
     for _, version in ipairs(versions) do
-        if java_homes[version] == nil then
+        if not java_homes[version] then
             local ok, result = pcall(function()
                 return vim.system({ "mise", "where", "java@" .. version }, { text = true }):wait()
             end)
             local home = ok and result.code == 0 and vim.trim(result.stdout) or ""
-            java_homes[version] = home ~= "" and home or false
+            if home ~= "" then
+                java_homes[version] = home
+            end
         end
         if java_homes[version] then
             return java_homes[version]

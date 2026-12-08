@@ -1,18 +1,10 @@
-local java_executables = {}
+local Utils = require("config.utils")
 
 --- Returns the java binary of the mise-managed JDK `version`, or nil when mise has none.
---- Only found JDKs are cached, so installing one mid-session is picked up on the next lookup.
+---@return string?
 local function java_executable(version)
-    if not java_executables[version] then
-        local ok, result = pcall(function()
-            return vim.system({ "mise", "where", "java@" .. version }, { text = true }):wait()
-        end)
-        local home = ok and result.code == 0 and vim.trim(result.stdout) or ""
-        if home ~= "" then
-            java_executables[version] = home .. "/bin/java"
-        end
-    end
-    return java_executables[version]
+    local home = Utils.lsp.java_home({ version })
+    return home and (home .. "/bin/java")
 end
 
 --- Returns the java that jdtls uses without `--java-executable` ($JAVA_HOME, else PATH) and its
@@ -89,7 +81,7 @@ local function ensure_jdtls_installing()
     end
     local found, pkg = pcall(mr.get_package, "jdtls")
     if found and not pkg:is_installed() and not pkg:is_installing() then
-        require("config.utils").mason.install_tools({ "jdtls" })
+        Utils.mason.install_tools({ "jdtls" })
         notify_once(
             "installing",
             "Installing jdtls through Mason. Java language features start when it finishes.",
@@ -131,10 +123,10 @@ return {
 
             local runtimes = {}
             for _, version in ipairs({ "11", "17", "21", "25" }) do
-                local path = java_executable(version)
-                if path then
-                    -- jdtls wants the JDK home, not its java binary.
-                    table.insert(runtimes, { name = "JavaSE-" .. version, path = vim.fs.dirname(vim.fs.dirname(path)) })
+                -- jdtls wants the JDK home, not its java binary.
+                local home = Utils.lsp.java_home({ version })
+                if home then
+                    table.insert(runtimes, { name = "JavaSE-" .. version, path = home })
                 end
             end
 
