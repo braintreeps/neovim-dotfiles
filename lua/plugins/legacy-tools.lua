@@ -29,7 +29,17 @@ return {
                     { "<Leader>vs", 'vip "vy :call VimuxRunCommand(@v)<CR>', desc = "Run contiguous lines" },
                 },
                 init = function()
-                    vim.g["test#strategy"] = "vimux"
+                    -- vim-test can cd into a detected project root and make the test path relative to
+                    -- it, but vimux sends the command to a pane in its own directory. cd there first.
+                    vim.g["test#custom_strategies"] = {
+                        vimux_cwd = function(cmd)
+                            local dir = vim.fn.shellescape(vim.fn.getcwd())
+                            vim.fn.VimuxRunCommand(
+                                ("cd %s; clear; echo -e %s; %s"):format(dir, vim.fn.shellescape(cmd), cmd)
+                            )
+                        end,
+                    }
+                    vim.g["test#strategy"] = "vimux_cwd"
                 end,
             },
         },
