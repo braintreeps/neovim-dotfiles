@@ -10,7 +10,7 @@ Treesitter is a parser generator tool that builds syntax trees for source code. 
 - **Intelligent text objects** - Better understanding of code structure for navigation and selection
 - **Incremental parsing** - Fast updates as you type with minimal performance impact
 - **Language-agnostic approach** - Consistent experience across all supported programming languages
-- **Incremental selection** - Neovim's built-in `an`/`in` grow and shrink a visual selection by syntax node (`:help v_an`)
+- **Incremental selection** - Neovim 0.12 can grow and shrink a visual selection by syntax node (`:help v_an`). In this config mini.ai's "around/inside next" text objects take `an`/`in`, so those keys select the next text object instead
 
 Think of it as having a deep understanding of your code's structure, enabling much smarter editing features.
 
