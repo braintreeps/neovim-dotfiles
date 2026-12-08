@@ -118,7 +118,6 @@ return {
                 bind_to_cwd = false,
                 use_libuv_file_watcher = true,
                 filtered_items = {
-                    hide_hidden = false,
                     hide_dotfiles = false,
                 },
             },
@@ -136,10 +135,7 @@ return {
             },
             default_component_configs = {
                 indent = {
-                    with_expanders = true, -- if nil and file nesting is enabled, will enable expanders
-                    expander_collapsed = "",
-                    expander_expanded = "",
-                    expander_highlight = "NeoTreeExpander",
+                    with_expanders = true,
                 },
             },
         },
