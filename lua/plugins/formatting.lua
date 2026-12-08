@@ -42,13 +42,9 @@ return {
             },
             formatters = {
                 sqlfluff = {
-                    -- Prefer the active venv, then a project's own `sqlfluff-env/` venv (used by projects
-                    -- that pin the sqlfluff version and rule plugins their CI uses), then sqlfluff on PATH.
-                    command = function(_, ctx)
-                        return require("config.utils.python").find_executable("sqlfluff", {
-                            dirname = ctx.dirname,
-                            project_venvs = { "sqlfluff-env" },
-                        }) or "sqlfluff"
+                    -- Prefer sqlfluff from the active venv, then sqlfluff on PATH.
+                    command = function()
+                        return require("config.utils.python").find_executable("sqlfluff") or "sqlfluff"
                     end,
                 },
                 terraform = {

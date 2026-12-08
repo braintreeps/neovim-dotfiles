@@ -19,43 +19,22 @@ local function make_exe(path)
 end
 
 local tmp = vim.fs.normalize(vim.fn.tempname())
--- <tmp>/sqlfluff-env           stray venv above the repo; must never be used
--- <tmp>/repo/.git
--- <tmp>/repo/sqlfluff-env      project venv
--- <tmp>/repo/a/b               buffer directory
 -- <tmp>/active                 venv activated through $VIRTUAL_ENV
--- <tmp>/bare/.git              repo without its own venv
--- <tmp>/bare/d
--- <tmp>/norepo/c               directory outside any git repo
 local tool = "check-python-fake-tool"
-make_exe(tmp .. "/sqlfluff-env/bin/" .. tool)
-vim.fn.mkdir(tmp .. "/repo/.git", "p")
-make_exe(tmp .. "/repo/sqlfluff-env/bin/" .. tool)
-vim.fn.mkdir(tmp .. "/repo/a/b", "p")
 make_exe(tmp .. "/active/bin/" .. tool)
-vim.fn.mkdir(tmp .. "/bare/.git", "p")
-vim.fn.mkdir(tmp .. "/bare/d", "p")
-vim.fn.mkdir(tmp .. "/norepo/c", "p")
-
-local buf_dir = tmp .. "/repo/a/b"
-local opts = { dirname = buf_dir, project_venvs = { "sqlfluff-env" } }
-local project = tmp .. "/repo/sqlfluff-env/bin/" .. tool
 local active = tmp .. "/active/bin/" .. tool
 
 vim.env.VIRTUAL_ENV = nil
 check("no active venv", python.venv_executable(tool), nil)
-check("project venv found upward", python.project_venv_executable(tool, "sqlfluff-env", buf_dir), project)
-check("search stops at git root", python.project_venv_executable(tool, "sqlfluff-env", tmp .. "/bare/d"), nil)
-check("outside a repo only dirname", python.project_venv_executable(tool, "sqlfluff-env", tmp .. "/norepo/c"), nil)
-check("find falls back to project venv", python.find_executable(tool, opts), project)
-check("find without dirname or PATH", python.find_executable(tool), nil)
+check("find without a venv or PATH", python.find_executable(tool), nil)
 
 vim.env.VIRTUAL_ENV = tmp .. "/active"
 check("active venv read at call time", python.venv_executable(tool), active)
-check("active venv wins over project venv", python.find_executable(tool, opts), active)
+check("find prefers the active venv", python.find_executable(tool), active)
 
 vim.env.VIRTUAL_ENV = tmp .. "/missing"
-check("active venv without the tool", python.find_executable(tool, opts), project)
+check("active venv without the tool", python.find_executable(tool), nil)
+check("active venv without the tool falls back to PATH", python.find_executable("sh"), vim.fn.exepath("sh"))
 
 vim.env.VIRTUAL_ENV = nil
 check("PATH fallback", python.find_executable("sh"), vim.fn.exepath("sh"))

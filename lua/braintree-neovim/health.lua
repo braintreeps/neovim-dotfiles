@@ -53,12 +53,9 @@ local function check_executables()
         {
             "sqlfluff",
             "SQL formatting",
-            -- Same lookup as the formatter in lua/plugins/formatting.lua, from the current directory.
+            -- Same lookup as the formatter in lua/plugins/formatting.lua.
             find = function()
-                return require("config.utils.python").find_executable("sqlfluff", {
-                    dirname = vim.fn.getcwd(),
-                    project_venvs = { "sqlfluff-env" },
-                })
+                return require("config.utils.python").find_executable("sqlfluff")
             end,
         },
         { "gh", "GitHub links in lua/config/keymaps.lua" },
