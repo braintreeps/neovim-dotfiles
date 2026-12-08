@@ -61,16 +61,6 @@ return {
                     end
                 end,
             },
-            incremental_selection = {
-                enable = true,
-            },
-            indent = {
-                enable = true,
-                disable = { "ruby" }, -- TODO: confirm still needed
-            },
-            endwise = {
-                enable = true,
-            },
             ensure_installed = Utils.treesitter.ensure_installed,
         },
         config = function(_, opts)
