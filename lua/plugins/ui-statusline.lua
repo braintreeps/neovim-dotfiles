@@ -34,6 +34,18 @@ return {
                             cterm_color = "52",
                             name = "Rb",
                         },
+                        ["rbi"] = {
+                            icon = "",
+                            color = "#ff4f3f",
+                            cterm_color = "52",
+                            name = "Rbi",
+                        },
+                        ["rbs"] = {
+                            icon = "",
+                            color = "#ff4f3f",
+                            cterm_color = "52",
+                            name = "Rbs",
+                        },
                     },
                 },
             },
