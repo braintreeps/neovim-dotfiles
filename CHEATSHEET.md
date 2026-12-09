@@ -329,8 +329,8 @@ This cheatsheet is automatically generated. It includes all keymaps from:
 
 | Keymap | Mode | Description | Source |
 |--------|------|-------------|--------|
-| `<leader>gy` | `n` | Copy GitHub link | [`lua/plugins/utils.lua:235`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L235) |
-| `<leader>gY` | `n` | Copy GitHub Repo link | [`lua/plugins/utils.lua:251`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L251) |
+| `<leader>gy` | `n` | Copy GitHub link | [`lua/plugins/utils.lua:236`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L236) |
+| `<leader>gY` | `n` | Copy GitHub Repo link | [`lua/plugins/utils.lua:252`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L252) |
 
 ## Plugin: gitsigns.nvim
 
@@ -367,9 +367,9 @@ This cheatsheet is automatically generated. It includes all keymaps from:
 
 | Keymap | Mode | Description | Source |
 |--------|------|-------------|--------|
-| `<leader>mp` | `n` | Start Markdown Preview | [`lua/plugins/utils.lua:226`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L226) |
-| `<leader>ms` | `n` | Stop Markdown Preview | [`lua/plugins/utils.lua:227`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L227) |
-| `<leader>mt` | `n` | Toggle Markdown Preview | [`lua/plugins/utils.lua:228`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L228) |
+| `<leader>mp` | `n` | Start Markdown Preview | [`lua/plugins/utils.lua:227`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L227) |
+| `<leader>ms` | `n` | Stop Markdown Preview | [`lua/plugins/utils.lua:228`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L228) |
+| `<leader>mt` | `n` | Toggle Markdown Preview | [`lua/plugins/utils.lua:229`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L229) |
 
 ## Plugin: mason.nvim
 
@@ -482,7 +482,7 @@ This cheatsheet is automatically generated. It includes all keymaps from:
 
 | Keymap | Mode | Description | Source |
 |--------|------|-------------|--------|
-| `<leader>e` | `n` | Open Updater | [`lua/plugins/utils.lua:191`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L191) |
+| `<leader>e` | `n` | Open Updater | [`lua/plugins/utils.lua:192`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L192) |
 
 ## Plugin: vim-easy-align
 

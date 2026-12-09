@@ -190,6 +190,7 @@ return {
         --  - `nvim-ufo` provides automatic fold creation, additional keymaps, and cosmetic enhancements to folds
         --  - `statuscol.nvim` provides a clickable status column with fold indicators similar to in other editors
         "cosmicbuffalo/lazy_ufo_recipe",
+        tag = "v1.0.0",
         enabled = false, -- Toggle this in your personal dotfiles to enable this recipe
         -- opts = {
         -- 	enable_next_line_virt_text = true,   -- optional, toggle this to enable "next line" virtual text in folds
@@ -203,6 +204,7 @@ return {
         -- - `eyeliner.nvim` adds visual indicators for the next f/t/F/T targets (cosmetic only, on by default)
         -- - `mini.jump` allows you to repeat/traverse f/t jumps with f/t keys (functinality change, off by default)
         "cosmicbuffalo/lazy_jumpliner_recipe",
+        tag = "v1.0.0",
         opts = {
             enable_eyeliner_by_default = true, -- Toggle this off to disable eyeliner by default
             enable_mini_jump = false, -- Toggle this on to enable mini jump
