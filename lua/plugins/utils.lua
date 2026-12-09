@@ -258,6 +258,7 @@ return {
     },
     {
         "cosmicbuffalo/super_lazy.nvim",
+        tag = "v1.2.0",
         lazy = false,
         opts = {
             lockfile_repo_dirs = {
