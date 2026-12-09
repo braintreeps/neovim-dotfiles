@@ -1,6 +1,7 @@
 return {
     {
         "cosmicbuffalo/cheatsheet_generator.nvim",
+        tag = "v1.0.0",
         opts = {
             plugin_dirs = { "lua/plugins" },
             config_keymap_files = { "lua/config/keymaps.lua" },

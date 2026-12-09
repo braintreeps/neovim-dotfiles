@@ -21,7 +21,7 @@ return {
             "mason.nvim",
             "j-hui/fidget.nvim",
             "saghen/blink.cmp",
-            { "cosmicbuffalo/gem_install.nvim", opts = {} },
+            { "cosmicbuffalo/gem_install.nvim", tag = "v1.0.0", opts = {} },
         },
         opts = {
             -- customize your keymap here, or disable a keymap by setting it to false

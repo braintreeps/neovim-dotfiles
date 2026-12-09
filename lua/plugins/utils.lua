@@ -174,6 +174,7 @@ return {
     },
     {
         "cosmicbuffalo/updater.nvim",
+        tag = "v2.1.0",
         event = "VimEnter", -- Needs to be loaded early so that it can check for updates on startup
         opts = {
             versioned_releases_only = true,
@@ -270,6 +271,7 @@ return {
     },
     {
         "cosmicbuffalo/root_swapper.nvim",
+        tag = "v1.0.0",
     },
 
     {

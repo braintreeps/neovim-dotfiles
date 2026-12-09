@@ -26,7 +26,7 @@ local result = vim.system({
     plugin_dir .. "/lua/cheatsheet_generator/external_script.lua",
     vim.json.encode(generator.get_config()),
 }, { cwd = root, text = true }):wait()
--- external_script.lua exits 0 even when it prints an error, so also require the file it should have written.
+-- external_script.lua exits non-zero on errors since cheatsheet_generator v1.0.0; the output checks also catch older versions.
 if result.code ~= 0 or result.stdout:find("Error:", 1, true) or vim.fn.filereadable(path) == 0 then
     error("cheatsheet generation failed:\n" .. result.stdout .. result.stderr)
 end
