@@ -21,7 +21,7 @@ return {
             "mason.nvim",
             "j-hui/fidget.nvim",
             "saghen/blink.cmp",
-            { "cosmicbuffalo/gem_install.nvim", opts = {} },
+            { "cosmicbuffalo/gem_install.nvim", tag = "v1.0.0", opts = {} },
         },
         opts = {
             -- customize your keymap here, or disable a keymap by setting it to false
@@ -93,16 +93,7 @@ return {
                     },
                 },
                 -- Ruby LSP servers are not managed by mason
-                ruby_lsp = {
-                    mason = false,
-                    -- nvim-lspconfig's version (in the pinned commit) compares cmd_cwd, which is unset on
-                    -- a client that started with no other clients present, so the next Ruby buffer in the
-                    -- project started a second ruby_lsp. Upstream now compares name and root_dir, as here;
-                    -- drop this once lazy-lock.json pins a newer nvim-lspconfig.
-                    reuse_client = function(client, config)
-                        return client.name == config.name and client.root_dir == config.root_dir
-                    end,
-                },
+                ruby_lsp = { mason = false },
                 rubocop = { mason = false },
                 basedpyright = {},
                 bashls = { mason = "bash-language-server" },
@@ -114,6 +105,9 @@ return {
                     on_init = function(client)
                         client.server_capabilities.semanticTokensProvider = nil
                     end,
+                    -- Replaces nvim-lspconfig's on_attach, which turns on codelens. Its reference
+                    -- lenses run `client.showReferences`, a command Neovim does not define.
+                    on_attach = function() end,
                 },
                 tflint = {
                     root_dir = function(bufnr, on_dir)

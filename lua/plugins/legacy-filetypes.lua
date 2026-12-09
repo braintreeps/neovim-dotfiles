@@ -32,6 +32,7 @@ return {
             vim.g.go_fmt_autosave = 0 -- Let conform.nvim handle formatting
             vim.g.go_imports_autosave = 0 -- Let conform.nvim handle imports
             vim.g.go_code_completion_enabled = 0 -- Let blink.cmp handle completion
+            vim.g.go_gopls_enabled = 0 -- nvim-lspconfig already runs gopls
             -- Keep useful vim-go features like :GoCoverage, :GoTest, etc.
             vim.g.go_highlight_types = 1
             vim.g.go_highlight_fields = 1

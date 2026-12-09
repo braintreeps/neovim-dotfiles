@@ -20,18 +20,11 @@ local function install_gems(gems, lsp_opts)
     end
 
     for gem_name, server in pairs(gems) do
-        -- Check if the executable is already available before trying gem install
-        if vim.fn.executable(gem_name) == 1 then
-            -- Server is already available, so configure and enable it
-            configure_gem_server(server)
-        else
-            -- Need to install the gem first
-            gem_install.install(gem_name, function(installed, _, err)
-                if installed then
-                    configure_gem_server(server)
-                end
-            end)
-        end
+        gem_install.install(gem_name, function(installed)
+            if installed then
+                configure_gem_server(server)
+            end
+        end)
     end
 end
 

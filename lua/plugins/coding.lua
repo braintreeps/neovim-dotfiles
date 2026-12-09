@@ -18,7 +18,6 @@ return {
             "sources.default",
         },
         dependencies = {
-            "mgalliou/blink-cmp-tmux",
             "moyiz/blink-emoji.nvim",
             "disrupted/blink-cmp-conventional-commits",
             "rafamadriz/friendly-snippets",

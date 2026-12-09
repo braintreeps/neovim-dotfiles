@@ -74,29 +74,13 @@ function M.open_buffer_explorer()
         sort_mru = true,
         attach_mappings = function(prompt_bufnr, map)
             local action_state = require("telescope.actions.state")
-            local bd = require("mini.bufremove").delete
             local delete_buffer = function()
                 local current_picker = action_state.get_current_picker(prompt_bufnr)
                 current_picker:delete_selection(function(selection)
                     local bufnr = selection.bufnr
-                    local force = vim.bo[bufnr].buftype == "terminal"
-                    if force then
-                        return pcall(vim.api.nvim_buf_delete, bufnr, { force = force })
-                    elseif vim.fn.getbufvar(bufnr, "&modified") == 1 then
-                        -- stylua: ignore
-                        local choice = vim.fn.confirm(("Save changes to %q?"):format(vim.fn.bufname(bufnr)),
-                            "&Yes\n&No\n&Cancel")
-                        if choice == 1 then -- Yes
-                            vim.api.nvim_buf_call(bufnr, function()
-                                vim.cmd("write")
-                            end)
-                            return bd(bufnr)
-                        elseif choice == 2 then -- No
-                            return bd(bufnr, true)
-                        end
-                    else
-                        return bd(bufnr)
-                    end
+                    Snacks.bufdelete({ buf = bufnr, force = vim.bo[bufnr].buftype == "terminal" })
+                    -- Keep the entry when the save prompt was cancelled.
+                    return not (vim.api.nvim_buf_is_valid(bufnr) and vim.bo[bufnr].buflisted)
                 end)
             end
             map("n", "d", delete_buffer)

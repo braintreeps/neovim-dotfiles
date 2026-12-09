@@ -3,9 +3,6 @@
 return {
     {
         "stevearc/conform.nvim",
-        -- we need to add a tool to manage these formatters/tools.
-        -- @see `mason-tools-installer`
-        -- https://github.com/stevearc/conform.nvim/issues/104
         event = { "BufWritePre" },
         cmd = { "ConformInfo" },
         keys = {
@@ -13,7 +10,7 @@ return {
                 -- Customize or remove this keymap to your liking
                 "<leader>F",
                 function()
-                    require("conform").format({ async = true, lsp_fallback = false })
+                    require("conform").format({ async = true })
                 end,
                 mode = "",
                 desc = "Format buffer",
@@ -25,7 +22,7 @@ return {
             format_on_save = function(bufnr)
                 local ft = vim.bo[bufnr].filetype
                 if ft == "go" or ft == "terraform" or ft == "hcl" then
-                    return { timeout_ms = 3000, lsp_fallback = false }
+                    return { timeout_ms = 3000 }
                 end
                 return false
             end,
@@ -37,8 +34,8 @@ return {
                 javascriptreact = { "prettier" },
                 typescript = { "prettier" },
                 typescriptreact = { "prettier" },
-                terraform = { "terraform" },
-                hcl = { "terraform" },
+                terraform = { "terraform_fmt" },
+                hcl = { "terraform_fmt" },
             },
             formatters = {
                 sqlfluff = {
@@ -46,11 +43,6 @@ return {
                     command = function()
                         return require("config.utils.python").find_executable("sqlfluff") or "sqlfluff"
                     end,
-                },
-                terraform = {
-                    command = "terraform",
-                    args = { "fmt", "-" },
-                    stdin = true,
                 },
             },
         },
