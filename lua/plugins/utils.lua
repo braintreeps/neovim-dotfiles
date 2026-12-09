@@ -271,7 +271,7 @@ return {
     },
     {
         "cosmicbuffalo/root_swapper.nvim",
-        tag = "v1.0.0",
+        tag = "v1.0.1",
     },
 
     {

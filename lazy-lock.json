@@ -50,7 +50,7 @@
   "plenary.nvim": { "branch": "master", "commit": "74b06c6c75e4eeb3108ec01852001636d85a932b" },
   "promise-async": { "branch": "main", "commit": "119e8961014c9bfaf1487bf3c2a393d254f337e2", "source": "lazy_ufo_recipe" },
   "resession.nvim": { "branch": "master", "commit": "05adc14db5c2d0eae064765101dd5e9c594c7851" },
-  "root_swapper.nvim": { "branch": "main", "commit": "0afe937aa25c12f4ba971c79ddb15e664aa6ae85" },
+  "root_swapper.nvim": { "branch": "main", "commit": "67fe33f97bf2b040c08fff3017945a15b25e9264" },
   "rust.vim": { "branch": "main", "commit": "2beee60144703b574fd95adaa07e0dfd83e71006" },
   "scala.vim": { "branch": "master", "commit": "a820be156e39d986f59ca0478efb4e41143edbe0" },
   "snacks.nvim": { "branch": "main", "commit": "e620d0144be6c3fba16026e94a98d4a56d56f1d1" },
