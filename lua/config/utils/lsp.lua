@@ -107,30 +107,77 @@ local function lsp_unavailable(bufnr)
     end
 end
 
---- Sets the LSP keymaps for a buffer. With `fallback`, keymaps that need a server notify
---- instead (see setup_fallback_keymaps); keymaps marked `works_without_lsp` are set as usual.
+--- Sets a keymap with default options.
+--- @param modes string|string[]
+--- @param lhs string|false passing something other than a string disables the keymap
+--- @param rhs string|function
+--- @param set_opts? table
+local function set_keymap(modes, lhs, rhs, set_opts)
+    if type(lhs) ~= "string" then
+        return
+    end
+    local defaults = { noremap = true, silent = true }
+    vim.keymap.set(modes, lhs, rhs, vim.tbl_deep_extend("force", defaults, set_opts or {}))
+end
+
+--- Sets the keymaps that don't need an attached server (diagnostics, :LspInfo). They are
+--- global, so they also work in buffers whose server failed to start.
+--- @param opts table nvim-lspconfig opts (uses `keymap`)
+-- stylua: ignore
+function M.setup_keymaps(opts)
+    set_keymap(
+        "n",
+        opts.keymap.lsp_info,
+        '<cmd>LspInfo<cr>',
+        { desc = "LSP: server [i]nfo" }
+    )
+    set_keymap(
+        "n",
+        opts.keymap.jump_to_prev_diagnostic,
+        function() vim.diagnostic.jump({ count = -1, float = true }) end,
+        { desc = "LSP: jump to previous [d]iagnostic" }
+    )
+    set_keymap(
+        "n",
+        opts.keymap.jump_to_next_diagnostic,
+        function() vim.diagnostic.jump({ count = 1, float = true }) end,
+        { desc = "LSP: jump to next [d]iagnostic" }
+    )
+    set_keymap(
+        "n",
+        opts.keymap.diagnostic_explain,
+        vim.diagnostic.open_float,
+        { desc = "LSP: [d]iagnostic [e]xplain" }
+    )
+    set_keymap(
+        "n",
+        opts.keymap.diagnostics_to_quickfix,
+        vim.diagnostic.setloclist,
+        { desc = "LSP: add buffer diagnostics to [q]uickfix" }
+    )
+    set_keymap(
+        "n",
+        opts.keymap.toggle_diagnostics,
+        function() vim.diagnostic.enable(not vim.diagnostic.is_enabled()) end,
+        { desc = "[d]iagnostics [t]oggle" }
+    )
+end
+
+--- Sets the buffer-local keymaps that need an attached server. With `fallback`, each one
+--- notifies that no server is attached instead (see setup_fallback_keymaps).
 -- stylua: ignore
 local function on_attach(_client, bufnr, opts, fallback)
-    --- Sets keymaps with default options
     --- @param modes string|string[]
     --- @param lhs string
     --- @param rhs string|function
-    --- @param set_opts? table
+    --- @param set_opts table
     local function set(modes, lhs, rhs, set_opts)
-        -- passing something other than a string will disable the keymap
-        if type(lhs) ~= "string" then
-            return
-        end
-        local defaults = { noremap = true, silent = true, buffer = bufnr }
-        local local_opts = vim.tbl_deep_extend("force", defaults, set_opts or {})
-        local works_without_lsp = local_opts.works_without_lsp
-        local_opts.works_without_lsp = nil
-        if fallback and not works_without_lsp then
+        set_opts = vim.tbl_extend("force", set_opts, { buffer = bufnr })
+        if fallback then
             rhs = lsp_unavailable(bufnr)
-            local_opts.desc = local_opts.desc and (local_opts.desc .. " (no LSP attached)")
+            set_opts.desc = set_opts.desc .. " (no LSP attached)"
         end
-
-        vim.keymap.set(modes, lhs, rhs, local_opts)
+        set_keymap(modes, lhs, rhs, set_opts)
     end
     -- clean up default neovim LSP keymaps
     pcall(vim.keymap.del, "n", "gra")
@@ -192,12 +239,6 @@ local function on_attach(_client, bufnr, opts, fallback)
     )
     set(
         "n",
-        opts.keymap.lsp_info,
-        '<cmd>LspInfo<cr>',
-        { desc = "LSP: server [i]nfo", works_without_lsp = true }
-    )
-    set(
-        "n",
         opts.keymap.type_definition,
         vim.lsp.buf.type_definition,
         { desc = "LSP: type [D]efinition" }
@@ -208,38 +249,6 @@ local function on_attach(_client, bufnr, opts, fallback)
         vim.lsp.buf.format,
         { desc = "LSP: [c]ode [f]ormat" }
     )
-    -- Diagnostics
-    set(
-        "n",
-        opts.keymap.jump_to_prev_diagnostic,
-        function() vim.diagnostic.jump({ count = -1, float = true }) end,
-        { desc = "LSP: jump to previous [d]iagnostic", works_without_lsp = true }
-    )
-    set(
-        "n",
-        opts.keymap.jump_to_next_diagnostic,
-        function() vim.diagnostic.jump({ count = 1, float = true }) end,
-        { desc = "LSP: jump to next [d]iagnostic", works_without_lsp = true }
-    )
-    set(
-        "n",
-        opts.keymap.diagnostic_explain,
-        vim.diagnostic.open_float,
-        { desc = "LSP: [d]iagnostic [e]xplain", works_without_lsp = true }
-    )
-    set(
-        "n",
-        opts.keymap.diagnostics_to_quickfix,
-        vim.diagnostic.setloclist,
-        { desc = "LSP: add buffer diagnostics to [q]uickfix", works_without_lsp = true }
-    )
-    set(
-        "n",
-        opts.keymap.toggle_diagnostics,
-        function() vim.diagnostic.enable(not vim.diagnostic.is_enabled()) end,
-        { desc = "[d]iagnostics [t]oggle", works_without_lsp = true }
-    )
-
     -- Refactoring
     set(
         "n",

@@ -204,7 +204,8 @@ return {
                 opts.capabilities or {}
             )
 
-            -- Pass opts to the on_attach function to be able to customize keymaps
+            -- Pass opts to the keymap setup to be able to customize keymaps
+            Utils.lsp.setup_keymaps(opts)
             Utils.lsp.setup_on_attach(opts)
             -- Filetypes whose buffers get fallback LSP keymaps until a server attaches
             local servers_by_ft = vim.deepcopy(opts.external_servers or {})
