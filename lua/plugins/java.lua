@@ -11,7 +11,7 @@ local function java_executable(version)
     return java_executables[version] or nil
 end
 
-return {
+local jdtls = {
     "mfussenegger/nvim-jdtls",
     ft = "java",
     config = function()
@@ -63,4 +63,14 @@ return {
             callback = setup_jdtls,
         })
     end,
+}
+
+return {
+    jdtls,
+    {
+        "neovim/nvim-lspconfig",
+        -- jdtls is started above, not through filetype_tooling, so declare it here: Java buffers
+        -- then get LSP keymaps that explain when jdtls isn't attached.
+        opts = { external_servers = { java = { "jdtls" } } },
+    },
 }
