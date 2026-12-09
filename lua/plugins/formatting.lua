@@ -43,7 +43,10 @@ return {
             },
             formatters = {
                 sqlfluff = {
-                    args = { "fix", "--force", "-" },
+                    -- Prefer sqlfluff from the active venv, then sqlfluff on PATH.
+                    command = function()
+                        return require("config.utils.python").find_executable("sqlfluff") or "sqlfluff"
+                    end,
                 },
                 terraform = {
                     command = "terraform",
