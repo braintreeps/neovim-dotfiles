@@ -369,14 +369,29 @@ end
 function M.setup_buffer_keymaps(opts)
     local servers_by_ft = M.servers_by_filetype(opts)
     local keymaps = lsp_keymaps(opts)
-    ---@type table<integer, {mode: string, lhs: string}[]> buffer -> keymaps this module set
+    ---@type table<integer, {mode: string, lhs: string, callback: function}[]> buffer -> keymaps this module set
     local installed = {}
 
-    local function refresh(buf)
-        for _, map in ipairs(installed[buf] or {}) do
-            pcall(vim.keymap.del, map.mode, map.lhs, { buffer = buf })
-        end
+    --- Deletes the keymaps this module set in `buf`, skipping any that something else (an
+    --- ftplugin, the user) has replaced since.
+    local function remove_installed(buf)
+        local maps = installed[buf] or {}
         installed[buf] = nil
+        if #maps == 0 or not vim.api.nvim_buf_is_valid(buf) then
+            return
+        end
+        vim.api.nvim_buf_call(buf, function()
+            for _, map in ipairs(maps) do
+                local current = vim.fn.maparg(map.lhs, map.mode, false, true)
+                if current.buffer == 1 and current.callback == map.callback then
+                    vim.keymap.del(map.mode, map.lhs, { buffer = buf })
+                end
+            end
+        end)
+    end
+
+    local function refresh(buf)
+        remove_installed(buf)
         if not vim.api.nvim_buf_is_valid(buf) then
             return
         end
@@ -395,7 +410,7 @@ function M.setup_buffer_keymaps(opts)
                     if mode == "i" then
                         if supported then
                             set_keymap(mode, keymap.lhs, keymap.rhs, { buffer = buf, desc = keymap.desc })
-                            maps[#maps + 1] = { mode = mode, lhs = keymap.lhs }
+                            maps[#maps + 1] = { mode = mode, lhs = keymap.lhs, callback = keymap.rhs }
                         end
                     else
                         local desc = keymap.desc or ""
@@ -405,14 +420,15 @@ function M.setup_buffer_keymaps(opts)
                             desc = desc .. " (not supported by attached LSP)"
                         end
                         -- Check support when pressed: servers can register methods after attaching
-                        set_keymap(mode, keymap.lhs, function()
+                        local function callback()
                             if #supporting_clients(buf, keymap.method) > 0 then
                                 keymap.rhs()
                             else
                                 notify_unavailable(buf, keymap, expected or {})
                             end
-                        end, { buffer = buf, desc = desc })
-                        maps[#maps + 1] = { mode = mode, lhs = keymap.lhs }
+                        end
+                        set_keymap(mode, keymap.lhs, callback, { buffer = buf, desc = desc })
+                        maps[#maps + 1] = { mode = mode, lhs = keymap.lhs, callback = callback }
                     end
                 end
             end

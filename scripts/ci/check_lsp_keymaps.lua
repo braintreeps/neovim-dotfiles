@@ -157,6 +157,17 @@ check(mapping(buf, "<C-k>", "i") == nil, "insert-mode <C-k> removed after detach
 vim.bo[buf].filetype = "markdown"
 check(mapping(buf, "gd") == nil and mapping(buf, "K") == nil, "keymaps removed when filetype stops qualifying")
 
+-- Cleanup leaves mappings that something else set since: ftplugin/sql.lua sets gd on FileType
+-- before this module's FileType autocmd runs, and a user mapping replaces K
+local sql_buf = vim.api.nvim_create_buf(true, false)
+vim.bo[sql_buf].filetype = "ruby"
+vim.keymap.set("n", "K", "<Nop>", { buffer = sql_buf, desc = "user K" })
+vim.bo[sql_buf].filetype = "sql"
+local sql_gd = mapping(sql_buf, "gd")
+check(sql_gd and sql_gd.desc:find("^SQL:"), "ftplugin/sql.lua gd survives a ruby -> sql filetype change")
+local user_k = mapping(sql_buf, "K")
+check(user_k and user_k.desc == "user K", "a buffer mapping set by someone else survives cleanup")
+
 -- A disabled keymap (opts.keymap value false) is not set
 local no_gd = vim.deepcopy(opts)
 no_gd.keymap.go_to_definition = false
