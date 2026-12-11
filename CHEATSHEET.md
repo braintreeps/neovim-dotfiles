@@ -375,7 +375,7 @@ This cheatsheet is automatically generated. It includes all keymaps from:
 
 | Keymap | Mode | Description | Source |
 |--------|------|-------------|--------|
-| `<leader>cm` | `n` | Mason | [`lua/plugins/lsp.lua:259`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/lsp.lua#L259) |
+| `<leader>cm` | `n` | Mason | [`lua/plugins/lsp.lua:264`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/lsp.lua#L264) |
 
 ## Plugin: mini.bufremove
 
