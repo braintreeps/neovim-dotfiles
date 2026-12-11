@@ -80,14 +80,30 @@ local function ensure_jdtls_installing()
         return
     end
     local found, pkg = pcall(mr.get_package, "jdtls")
-    if found and not pkg:is_installed() and not pkg:is_installing() then
-        Utils.mason.install_tools({ "jdtls" })
-        notify_once(
-            "installing",
-            "Installing jdtls through Mason. Java language features start when it finishes.",
-            vim.log.levels.INFO
-        )
+    if found and (pkg:is_installed() or pkg:is_installing()) then
+        return
     end
+    -- Only say jdtls is installing once the install has started: refreshing the registry can fail.
+    -- filetype_tooling's java entry installs jdtls too, so its install may be the one that started.
+    Utils.mason.install_tools({ "jdtls" }, function()
+        local has, jdtls_pkg = pcall(mr.get_package, "jdtls")
+        if has and jdtls_pkg:is_installing() then
+            notify_once(
+                "installing",
+                "Installing jdtls through Mason. Java language features start when it finishes.",
+                vim.log.levels.INFO
+            )
+        elseif not (has and jdtls_pkg:is_installed()) then
+            vim.schedule(function()
+                vim.notify(
+                    "Could not start installing jdtls: Mason's registry could not be refreshed or has no"
+                        .. " jdtls package. Run `:MasonUpdate` to see the error, then reopen a Java file.",
+                    vim.log.levels.ERROR,
+                    { title = "jdtls" }
+                )
+            end)
+        end
+    end)
 end
 
 local jdtls = {
