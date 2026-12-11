@@ -169,6 +169,9 @@ return {
                 kotlin = {
                     servers = { "kotlin_lsp" },
                 },
+                java = {
+                    tools = { "jdtls" },
+                },
                 python = {
                     servers = { "basedpyright" },
                     tools = { "ruff" },
@@ -277,14 +280,12 @@ return {
 
             local mr = require("mason-registry")
 
-            -- Keep success hook to trigger FileType after package install
-            mr:on("package:install:success", function()
+            -- After a package installs, re-fire FileType so the new server or tool attaches. Fire it in
+            -- every loaded buffer whose filetype requested that package, not just the current one:
+            -- installs can take a while and the user may have switched buffers.
+            mr:on("package:install:success", function(pkg)
                 vim.defer_fn(function()
-                    -- trigger FileType event to possibly load this newly installed LSP server
-                    require("lazy.core.handler.event").trigger({
-                        event = "FileType",
-                        buf = vim.api.nvim_get_current_buf(),
-                    })
+                    Utils.lsp.refire_filetype_for_package(pkg.name)
                 end, 100)
             end)
 

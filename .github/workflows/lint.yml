@@ -88,6 +88,9 @@ jobs:
       - name: Check LSP keymap lifecycle
         run: nvim --headless -l scripts/ci/check_lsp_keymaps.lua
 
+      - name: Check LSP tooling helpers
+        run: nvim --headless -l scripts/ci/check_lsp_tooling.lua
+
       - name: Check Python venv lookups
         run: nvim --headless -l scripts/ci/check_python.lua
 

@@ -32,6 +32,7 @@ return {
             formatters_by_ft = {
                 sql = { "sqlfluff" },
                 lua = { "stylua" },
+                python = { "ruff_organize_imports", "ruff_format" },
                 go = { "goimports", "gofumpt" },
                 javascript = { "prettier" },
                 javascriptreact = { "prettier" },
@@ -45,6 +46,17 @@ return {
                     -- Prefer sqlfluff from the active venv, then sqlfluff on PATH.
                     command = function()
                         return require("config.utils.python").find_executable("sqlfluff") or "sqlfluff"
+                    end,
+                },
+                -- Prefer ruff from the active venv (projects pin its version), then Mason's ruff on PATH.
+                ruff_format = {
+                    command = function()
+                        return require("config.utils.python").find_executable("ruff") or "ruff"
+                    end,
+                },
+                ruff_organize_imports = {
+                    command = function()
+                        return require("config.utils.python").find_executable("ruff") or "ruff"
                     end,
                 },
                 terraform = {

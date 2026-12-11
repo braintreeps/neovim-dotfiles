@@ -1,7 +1,9 @@
 local M = {}
 
+--- Installs the Mason packages in `tools` that aren't installed or installing.
 ---@param tools string[]
-function M.install_tools(tools)
+---@param on_done? fun() called after the registry refresh, once the installs have been started
+function M.install_tools(tools, on_done)
     local mr = require("mason-registry")
     mr.refresh(function()
         for _, tool in ipairs(tools) do
@@ -9,6 +11,9 @@ function M.install_tools(tools)
             if ok and not p:is_installed() and not p:is_installing() then
                 p:install()
             end
+        end
+        if on_done then
+            on_done()
         end
     end)
 end
