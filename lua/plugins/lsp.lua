@@ -137,6 +137,10 @@ return {
                 yamlls = { mason = "yaml-language-server" },
                 ts_ls = { mason = "typescript-language-server" },
             },
+            -- Servers started outside `filetype_tooling`, by filetype. Their buffers get the same
+            -- LSP keymaps (which explain when no server is attached) as filetype_tooling's. The
+            -- plugin that starts each server adds its entry (see lua/plugins/java.lua).
+            external_servers = {},
             -- `filetype_tooling`: per-filetype workflow tooling installed on demand
             -- when a buffer of that filetype is opened. Each entry can have:
             --   servers — LSP server names (must exist as keys in `server_defs`)
@@ -208,8 +212,9 @@ return {
                 opts.capabilities or {}
             )
 
-            -- Pass opts to the on_attach function to be able to customize keymaps
-            Utils.lsp.setup_on_attach(opts)
+            -- Pass opts to the keymap setup to be able to customize keymaps
+            Utils.lsp.setup_keymaps(opts)
+            Utils.lsp.setup_buffer_keymaps(opts)
             vim.diagnostic.config(vim.deepcopy(opts.diagnostics))
 
             -- Add FileType autocmd for lazy tooling installation

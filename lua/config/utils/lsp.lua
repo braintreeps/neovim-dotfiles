@@ -84,184 +84,387 @@ function M.java_home(versions)
     end
 end
 
--- stylua: ignore
-local function on_attach(_client, bufnr, opts)
-    --- Sets keymaps with default options
-    --- @param modes string|string[]
-    --- @param lhs string
-    --- @param rhs string|function
-    --- @param set_opts? table
-    local function set(modes, lhs, rhs, set_opts)
-        -- passing something other than a string will disable the keymap
-        if type(lhs) ~= "string" then
-            return
-        end
-        local defaults = { noremap = true, silent = true, buffer = bufnr }
-        local local_opts = vim.tbl_deep_extend("force", defaults, set_opts or {})
-
-        vim.keymap.set(modes, lhs, rhs, local_opts)
+--- Sets a keymap with default options.
+--- @param modes string|string[]
+--- @param lhs string|false passing something other than a string disables the keymap
+--- @param rhs string|function
+--- @param set_opts? table
+local function set_keymap(modes, lhs, rhs, set_opts)
+    if type(lhs) ~= "string" then
+        return
     end
-    -- clean up default neovim LSP keymaps
+    local defaults = { noremap = true, silent = true }
+    vim.keymap.set(modes, lhs, rhs, vim.tbl_deep_extend("force", defaults, set_opts or {}))
+end
+
+--- Sets the keymaps that don't need an attached server (diagnostics, :LspInfo). They are
+--- global, so they also work in buffers whose server failed to start.
+--- @param opts table nvim-lspconfig opts (uses `keymap`)
+-- stylua: ignore
+function M.setup_keymaps(opts)
+    -- Remove Neovim's default LSP keymaps (global, so once is enough)
     pcall(vim.keymap.del, "n", "gra")
     pcall(vim.keymap.del, "x", "gra")
     pcall(vim.keymap.del, "n", "gri")
     pcall(vim.keymap.del, "n", "grn")
     pcall(vim.keymap.del, "n", "grr")
 
-    -- Navigation
-    set(
-        "n",
-        opts.keymap.go_to_declaration,
-        vim.lsp.buf.declaration,
-        { desc = "LSP: [g]o to [D]eclaration" }
-    )
-    set(
-        "n",
-        opts.keymap.go_to_definition,
-        vim.lsp.buf.definition,
-        { desc = "LSP: [g]o to [d]efinition" }
-    )
-    set(
-        "n",
-        opts.keymap.go_to_implementation,
-        vim.lsp.buf.implementation,
-        { desc = "LSP: [g]o to [i]mplementation" }
-    )
-    set(
-        "n",
-        opts.keymap.go_to_references,
-        vim.lsp.buf.references,
-        { desc = "LSP: [g]o to [r]eferences" }
-    )
-
-    -- Information
-    set(
-        "n",
-        opts.keymap.hover,
-        function() vim.lsp.buf.hover({ border = "rounded" }) end,
-        { desc = "LSP: Hover" }
-    )
-    set(
-        { "n", "i" },
-        opts.keymap.signature_help,
-        function() vim.lsp.buf.signature_help({ border = "rounded" }) end,
-        { desc = "LSP: Signature help" }
-    )
-    set(
-        "n",
-        opts.keymap.toggle_inlay_hints,
-        function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled()) end,
-        { desc = "LSP: Toggle inlay hints" }
-    )
-    set(
-        "n",
-        opts.keymap.document_symbols,
-        vim.lsp.buf.document_symbol,
-        { desc = "LSP: [d]ocument [s]ymbol" }
-    )
-    set(
+    set_keymap(
         "n",
         opts.keymap.lsp_info,
         '<cmd>LspInfo<cr>',
         { desc = "LSP: server [i]nfo" }
     )
-    set(
-        "n",
-        opts.keymap.type_definition,
-        vim.lsp.buf.type_definition,
-        { desc = "LSP: type [D]efinition" }
-    )
-    set(
-        "n",
-        opts.keymap.lsp_code_format,
-        vim.lsp.buf.format,
-        { desc = "LSP: [c]ode [f]ormat" }
-    )
-    -- Diagnostics
-    set(
+    set_keymap(
         "n",
         opts.keymap.jump_to_prev_diagnostic,
         function() vim.diagnostic.jump({ count = -1, float = true }) end,
         { desc = "LSP: jump to previous [d]iagnostic" }
     )
-    set(
+    set_keymap(
         "n",
         opts.keymap.jump_to_next_diagnostic,
         function() vim.diagnostic.jump({ count = 1, float = true }) end,
         { desc = "LSP: jump to next [d]iagnostic" }
     )
-    set(
+    set_keymap(
         "n",
         opts.keymap.diagnostic_explain,
         vim.diagnostic.open_float,
         { desc = "LSP: [d]iagnostic [e]xplain" }
     )
-    set(
+    set_keymap(
         "n",
         opts.keymap.diagnostics_to_quickfix,
         vim.diagnostic.setloclist,
         { desc = "LSP: add buffer diagnostics to [q]uickfix" }
     )
-    set(
+    set_keymap(
         "n",
         opts.keymap.toggle_diagnostics,
         function() vim.diagnostic.enable(not vim.diagnostic.is_enabled()) end,
         { desc = "[d]iagnostics [t]oggle" }
     )
+end
 
+---@class LspKeymap
+---@field modes string[]
+---@field lhs string|false
+---@field rhs function
+---@field desc string
+---@field method? string LSP method a client must support for the keymap to work; nil means any client
+
+--- The buffer-local keymaps that need an attached server, each with the LSP method it uses.
+---@param opts table nvim-lspconfig opts (uses `keymap`)
+---@return LspKeymap[]
+-- stylua: ignore
+local function lsp_keymaps(opts)
+    local keymaps = {}
+    --- @param modes string|string[]
+    --- @param lhs string|false
+    --- @param rhs function
+    --- @param desc string
+    --- @param method? string
+    local function add(modes, lhs, rhs, desc, method)
+        keymaps[#keymaps + 1] = {
+            modes = type(modes) == "table" and modes or { modes },
+            lhs = lhs,
+            rhs = rhs,
+            desc = desc,
+            method = method,
+        }
+    end
+
+    -- Navigation
+    add(
+        "n",
+        opts.keymap.go_to_declaration,
+        vim.lsp.buf.declaration,
+        "LSP: [g]o to [D]eclaration",
+        "textDocument/declaration"
+    )
+    add(
+        "n",
+        opts.keymap.go_to_definition,
+        vim.lsp.buf.definition,
+        "LSP: [g]o to [d]efinition",
+        "textDocument/definition"
+    )
+    add(
+        "n",
+        opts.keymap.go_to_implementation,
+        vim.lsp.buf.implementation,
+        "LSP: [g]o to [i]mplementation",
+        "textDocument/implementation"
+    )
+    add(
+        "n",
+        opts.keymap.go_to_references,
+        vim.lsp.buf.references,
+        "LSP: [g]o to [r]eferences",
+        "textDocument/references"
+    )
+
+    -- Information
+    add(
+        "n",
+        opts.keymap.hover,
+        function() vim.lsp.buf.hover({ border = "rounded" }) end,
+        "LSP: Hover",
+        "textDocument/hover"
+    )
+    add(
+        { "n", "i" },
+        opts.keymap.signature_help,
+        function() vim.lsp.buf.signature_help({ border = "rounded" }) end,
+        "LSP: Signature help",
+        "textDocument/signatureHelp"
+    )
+    add(
+        "n",
+        opts.keymap.toggle_inlay_hints,
+        function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled()) end,
+        "LSP: Toggle inlay hints",
+        "textDocument/inlayHint"
+    )
+    add(
+        "n",
+        opts.keymap.document_symbols,
+        vim.lsp.buf.document_symbol,
+        "LSP: [d]ocument [s]ymbol",
+        "textDocument/documentSymbol"
+    )
+    add(
+        "n",
+        opts.keymap.type_definition,
+        vim.lsp.buf.type_definition,
+        "LSP: type [D]efinition",
+        "textDocument/typeDefinition"
+    )
+    add(
+        "n",
+        opts.keymap.lsp_code_format,
+        vim.lsp.buf.format,
+        "LSP: [c]ode [f]ormat",
+        "textDocument/formatting"
+    )
     -- Refactoring
-    set(
+    add(
         "n",
         opts.keymap.lsp_rename,
         vim.lsp.buf.rename,
-        { desc = "LSP: [r]ename" }
+        "LSP: [r]ename",
+        "textDocument/rename"
     )
-    set(
+    add(
         "n",
         opts.keymap.lsp_code_action,
         vim.lsp.buf.code_action,
-        { desc = "LSP: [c]ode [a]ction" }
+        "LSP: [c]ode [a]ction",
+        "textDocument/codeAction"
     )
 
     -- Workspaces
-    set(
+    add(
         "n",
         opts.keymap.workspace_add_folder,
         vim.lsp.buf.add_workspace_folder,
-        { desc = "LSP: [w]orkspace [a]dd folder" }
+        "LSP: [w]orkspace [a]dd folder"
     )
-    set(
+    add(
         "n",
         opts.keymap.workspace_remove_folder,
         vim.lsp.buf.remove_workspace_folder,
-        { desc = "LSP: [w]orkspace [r]emove folder" }
+        "LSP: [w]orkspace [r]emove folder"
     )
-    set(
+    add(
         "n",
         opts.keymap.workspace_list_folders,
-        function()
-            vim.print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
-        end,
-        { desc = "LSP: [w]orkspace [l]ist folders" }
+        function() vim.print(vim.inspect(vim.lsp.buf.list_workspace_folders())) end,
+        "LSP: [w]orkspace [l]ist folders"
     )
-    set(
+    add(
         "n",
         opts.keymap.workspace_symbols,
         vim.lsp.buf.workspace_symbol,
-        { desc = "LSP: [w]orkspace [s]ymbol" }
+        "LSP: [w]orkspace [s]ymbol",
+        "workspace/symbol"
     )
+    return keymaps
 end
 
-function M.setup_on_attach(opts)
-    return vim.api.nvim_create_autocmd("LspAttach", {
-        callback = function(args)
-            local buffer = args.buf ---@type number
-            local client = vim.lsp.get_client_by_id(args.data.client_id)
-            if client then
-                on_attach(client, buffer, opts)
+--- Filetype -> LSP servers expected to attach to its buffers: `filetype_tooling` entries with
+--- `servers` or `gems`, plus `external_servers` (servers started elsewhere, such as jdtls).
+---@param opts table nvim-lspconfig opts
+---@return table<string, string[]>
+function M.servers_by_filetype(opts)
+    local servers_by_ft = vim.deepcopy(opts.external_servers or {})
+    for ft, tooling in pairs(opts.filetype_tooling or {}) do
+        local servers = vim.list_extend({}, tooling.servers or {})
+        local gem_servers = vim.tbl_values(tooling.gems or {})
+        table.sort(gem_servers)
+        vim.list_extend(servers, gem_servers)
+        if #servers > 0 then
+            servers_by_ft[ft] = vim.list_extend(servers_by_ft[ft] or {}, servers)
+        end
+    end
+    return servers_by_ft
+end
+
+--- Attached clients that support `method` (any attached client when `method` is nil).
+---@param bufnr integer
+---@param method? string
+---@return vim.lsp.Client[]
+local function supporting_clients(bufnr, method)
+    return vim.lsp.get_clients({ bufnr = bufnr, method = method })
+end
+
+--- Explains why an LSP keymap can't run in this buffer: no server is attached, or none of the
+--- attached ones supports the keymap's method. Names the expected servers that aren't attached.
+---@param bufnr integer
+---@param keymap LspKeymap
+---@param expected string[]
+local function notify_unavailable(bufnr, keymap, expected)
+    local ft = vim.bo[bufnr].filetype
+    local attached = vim.tbl_map(function(client)
+        return client.name
+    end, vim.lsp.get_clients({ bufnr = bufnr }))
+    local missing = vim.tbl_filter(function(name)
+        return not vim.list_contains(attached, name)
+    end, expected)
+
+    local message
+    if #attached == 0 then
+        local expected_note = #expected > 0 and (" (expected " .. table.concat(expected, ", ") .. ")") or ""
+        message = ("No language server is attached for %s%s, so LSP keymaps do nothing here. It may still be starting, or it failed to start: see :LspInfo and :LspLog."):format(
+            ft,
+            expected_note
+        )
+    else
+        message = ("The language servers attached for %s (%s) don't support %s."):format(
+            ft,
+            table.concat(attached, ", "),
+            keymap.method
+        )
+        if #missing > 0 then
+            message = message
+                .. (" Not attached: %s. It may still be starting, or it failed to start: see :LspInfo and :LspLog."):format(
+                    table.concat(missing, ", ")
+                )
+        end
+    end
+    vim.notify(message, vim.log.levels.WARN, { title = "LSP" })
+end
+
+--- Sets buffer-local LSP keymaps, and keeps them in step with the buffer's filetype and its
+--- attached servers.
+---
+--- A buffer gets the normal-mode keymaps when a server is attached, or when its filetype expects
+--- one (see servers_by_filetype). Each keymap checks when pressed whether an attached server
+--- supports its method; if none does, it explains why (no server attached, or which expected
+--- servers are missing) instead of failing silently. Insert-mode keymaps are only set while an
+--- attached server supports them, so Vim's own insert-mode keys (such as <C-k> for digraphs)
+--- keep working otherwise. Buffers that neither expect nor have a server keep Vim's own keys.
+---@param opts table nvim-lspconfig opts (uses `keymap`, `filetype_tooling`, `external_servers`)
+function M.setup_buffer_keymaps(opts)
+    local servers_by_ft = M.servers_by_filetype(opts)
+    local keymaps = lsp_keymaps(opts)
+    ---@type table<integer, {mode: string, lhs: string, callback: function}[]> buffer -> keymaps this module set
+    local installed = {}
+
+    --- Deletes the keymaps this module set in `buf`, skipping any that something else (an
+    --- ftplugin, the user) has replaced since.
+    local function remove_installed(buf)
+        local maps = installed[buf] or {}
+        installed[buf] = nil
+        if #maps == 0 or not vim.api.nvim_buf_is_valid(buf) then
+            return
+        end
+        vim.api.nvim_buf_call(buf, function()
+            for _, map in ipairs(maps) do
+                local current = vim.fn.maparg(map.lhs, map.mode, false, true)
+                if current.buffer == 1 and current.callback == map.callback then
+                    vim.keymap.del(map.mode, map.lhs, { buffer = buf })
+                end
             end
+        end)
+    end
+
+    local function refresh(buf)
+        remove_installed(buf)
+        if not vim.api.nvim_buf_is_valid(buf) then
+            return
+        end
+
+        local expected = vim.bo[buf].buftype == "" and servers_by_ft[vim.bo[buf].filetype] or nil
+        local attached = #vim.lsp.get_clients({ bufnr = buf }) > 0
+        if not expected and not attached then
+            return
+        end
+
+        local maps = {}
+        for _, keymap in ipairs(keymaps) do
+            if type(keymap.lhs) == "string" then
+                local supported = #supporting_clients(buf, keymap.method) > 0
+                for _, mode in ipairs(keymap.modes) do
+                    if mode == "i" then
+                        if supported then
+                            set_keymap(mode, keymap.lhs, keymap.rhs, { buffer = buf, desc = keymap.desc })
+                            maps[#maps + 1] = { mode = mode, lhs = keymap.lhs, callback = keymap.rhs }
+                        end
+                    else
+                        local desc = keymap.desc or ""
+                        if not attached then
+                            desc = desc .. " (no LSP attached)"
+                        elseif not supported then
+                            desc = desc .. " (not supported by attached LSP)"
+                        end
+                        -- Check support when pressed: servers can register methods after attaching
+                        local function callback()
+                            if #supporting_clients(buf, keymap.method) > 0 then
+                                keymap.rhs()
+                            else
+                                notify_unavailable(buf, keymap, expected or {})
+                            end
+                        end
+                        set_keymap(mode, keymap.lhs, callback, { buffer = buf, desc = desc })
+                        maps[#maps + 1] = { mode = mode, lhs = keymap.lhs, callback = callback }
+                    end
+                end
+            end
+        end
+        installed[buf] = maps
+    end
+
+    local group = vim.api.nvim_create_augroup("lsp_buffer_keymaps", { clear = true })
+    vim.api.nvim_create_autocmd({ "FileType", "LspAttach" }, {
+        group = group,
+        callback = function(ev)
+            refresh(ev.buf)
         end,
     })
+    vim.api.nvim_create_autocmd("LspDetach", {
+        group = group,
+        callback = function(ev)
+            -- The detaching client is still listed during LspDetach, so check afterwards.
+            vim.schedule(function()
+                refresh(ev.buf)
+            end)
+        end,
+    })
+    vim.api.nvim_create_autocmd("BufWipeout", {
+        group = group,
+        callback = function(ev)
+            installed[ev.buf] = nil
+        end,
+    })
+
+    -- This runs after startup, so buffers opened from the command line already had FileType.
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_is_loaded(buf) then
+            refresh(buf)
+        end
+    end
 end
 
 return M
