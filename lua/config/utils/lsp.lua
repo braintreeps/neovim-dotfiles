@@ -4,6 +4,44 @@ local M = {}
 
 -- Tracks what filetypes we've completed on-demand LSP setup for
 local processed_filetypes = {}
+-- Filetype -> set of Mason packages its tooling requested this session
+---@type table<string, table<string, true>>
+local requested_packages = {}
+
+--- The Mason packages a `filetype_tooling` entry installs: its `tools`, plus the Mason package of
+--- each of its `servers` (`server_defs[name].mason`, defaulting to the server name; false means
+--- not installed through Mason). Gem servers are installed by gem_install.nvim, not Mason.
+---@param tooling table `filetype_tooling` entry
+---@param server_defs table<string, table>
+---@return table<string, true>
+function M.mason_packages(tooling, server_defs)
+    local packages = {}
+    for _, tool in ipairs(tooling.tools or {}) do
+        packages[tool] = true
+    end
+    for _, server in ipairs(tooling.servers or {}) do
+        local mason = (server_defs[server] or {}).mason
+        if mason ~= false then
+            packages[mason or server] = true
+        end
+    end
+    return packages
+end
+
+--- Re-fires FileType in each loaded buffer whose filetype requested Mason package `pkg_name`, so a
+--- newly installed server or tool attaches. Each buffer is made current while its handlers run,
+--- because ftplugins and other handlers act on the current buffer.
+---@param pkg_name string
+function M.refire_filetype_for_package(pkg_name)
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        local packages = vim.api.nvim_buf_is_loaded(buf) and requested_packages[vim.bo[buf].filetype]
+        if packages and packages[pkg_name] then
+            vim.api.nvim_buf_call(buf, function()
+                vim.api.nvim_exec_autocmds("FileType", { buffer = buf, modeline = false })
+            end)
+        end
+    end
+end
 
 ---@param gems table<string, string> gem_name -> lsp_server_name
 ---@param lsp_opts table
@@ -45,6 +83,7 @@ function M.ensure_for_filetype(ft, lsp_opts)
     if not config then
         return
     end
+    requested_packages[ft] = M.mason_packages(config, lsp_opts.server_defs or {})
 
     vim.defer_fn(function()
         -- Install mason tools
@@ -64,19 +103,33 @@ function M.ensure_for_filetype(ft, lsp_opts)
     end, 100)
 end
 
+-- version -> JDK home; found JDKs stay cached for the session
 local java_homes = {}
+-- version -> time (vim.uv.now(), ms) of the last lookup that found no JDK
+local java_misses = {}
+-- How long a miss is cached. `mise where` takes tens of ms when the JDK is missing, and a Java
+-- buffer looks up several versions, so this keeps repeated FileType events from re-running it
+-- while still picking up a JDK installed mid-session.
+local JAVA_MISS_TTL_MS = 30000
 
 --- Returns the home of the first mise-managed JDK among `versions`, or nil when mise has none.
+--- Found JDKs are cached for the session, misses for JAVA_MISS_TTL_MS.
 ---@param versions string[]
 ---@return string?
 function M.java_home(versions)
     for _, version in ipairs(versions) do
-        if java_homes[version] == nil then
+        local missed = java_misses[version]
+        if not java_homes[version] and not (missed and vim.uv.now() - missed < JAVA_MISS_TTL_MS) then
             local ok, result = pcall(function()
                 return vim.system({ "mise", "where", "java@" .. version }, { text = true }):wait()
             end)
             local home = ok and result.code == 0 and vim.trim(result.stdout) or ""
-            java_homes[version] = home ~= "" and home or false
+            if home ~= "" then
+                java_homes[version] = home
+                java_misses[version] = nil
+            else
+                java_misses[version] = vim.uv.now()
+            end
         end
         if java_homes[version] then
             return java_homes[version]
