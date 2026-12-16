@@ -69,6 +69,10 @@ return {
             indent = {
                 enabled = false,
             },
+            -- Show vim.ui.select menus (LSP code actions and others) in a snacks picker
+            picker = {
+                ui_select = true,
+            },
             dashboard = {
                 enabled = false,
                 preset = {

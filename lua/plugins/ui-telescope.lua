@@ -7,7 +7,6 @@ return {
         dependencies = {
             "nvim-lua/plenary.nvim",
             { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
-            "nvim-telescope/telescope-ui-select.nvim",
             "nvim-telescope/telescope-file-browser.nvim",
         },
         -- stylua: ignore
@@ -161,7 +160,6 @@ return {
             telescope.setup(opts)
 
             telescope.load_extension("fzf")
-            telescope.load_extension("ui-select")
             telescope.load_extension("file_browser")
         end,
     },
