@@ -329,8 +329,8 @@ This cheatsheet is automatically generated. It includes all keymaps from:
 
 | Keymap | Mode | Description | Source |
 |--------|------|-------------|--------|
-| `<leader>gy` | `n` | Copy GitHub link | [`lua/plugins/utils.lua:236`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L236) |
-| `<leader>gY` | `n` | Copy GitHub Repo link | [`lua/plugins/utils.lua:252`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L252) |
+| `<leader>gy` | `n` | Copy GitHub link | [`lua/plugins/utils.lua:240`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L240) |
+| `<leader>gY` | `n` | Copy GitHub Repo link | [`lua/plugins/utils.lua:256`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L256) |
 
 ## Plugin: gitsigns.nvim
 
@@ -367,9 +367,9 @@ This cheatsheet is automatically generated. It includes all keymaps from:
 
 | Keymap | Mode | Description | Source |
 |--------|------|-------------|--------|
-| `<leader>mp` | `n` | Start Markdown Preview | [`lua/plugins/utils.lua:227`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L227) |
-| `<leader>ms` | `n` | Stop Markdown Preview | [`lua/plugins/utils.lua:228`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L228) |
-| `<leader>mt` | `n` | Toggle Markdown Preview | [`lua/plugins/utils.lua:229`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L229) |
+| `<leader>mp` | `n` | Start Markdown Preview | [`lua/plugins/utils.lua:231`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L231) |
+| `<leader>ms` | `n` | Stop Markdown Preview | [`lua/plugins/utils.lua:232`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L232) |
+| `<leader>mt` | `n` | Toggle Markdown Preview | [`lua/plugins/utils.lua:233`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L233) |
 
 ## Plugin: mason.nvim
 
@@ -409,41 +409,41 @@ This cheatsheet is automatically generated. It includes all keymaps from:
 
 | Keymap | Mode | Description | Source |
 |--------|------|-------------|--------|
-| `<leader>gg` | `n` | Lazygit | [`lua/plugins/utils.lua:99`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L99) |
-| `<leader>gb` | `n` | [G]it [B]lame | [`lua/plugins/utils.lua:106`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L106) |
-| `<leader>b.` | `n` | New Scratch [b]uffer | [`lua/plugins/utils.lua:113`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L113) |
-| `<leader>bS` | `n` | Scratch [b]uffer [S]elect | [`lua/plugins/utils.lua:120`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L120) |
-| `<leader>bd` | `n` | Delete Buffer | [`lua/plugins/utils.lua:127`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L127) |
-| `<leader>bD` | `n` | Delete Buffer (Force) | [`lua/plugins/utils.lua:134`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L134) |
+| `<leader>gg` | `n` | Lazygit | [`lua/plugins/utils.lua:103`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L103) |
+| `<leader>gb` | `n` | [G]it [B]lame | [`lua/plugins/utils.lua:110`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L110) |
+| `<leader>b.` | `n` | New Scratch [b]uffer | [`lua/plugins/utils.lua:117`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L117) |
+| `<leader>bS` | `n` | Scratch [b]uffer [S]elect | [`lua/plugins/utils.lua:124`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L124) |
+| `<leader>bd` | `n` | Delete Buffer | [`lua/plugins/utils.lua:131`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L131) |
+| `<leader>bD` | `n` | Delete Buffer (Force) | [`lua/plugins/utils.lua:138`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L138) |
 
 ## Plugin: telescope.nvim
 
 | Keymap | Mode | Description | Source |
 |--------|------|-------------|--------|
-| `<leader><leader>` | `n` | Find files | [`lua/plugins/ui-telescope.lua:16`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L16) |
-| `<C-p>` | `n` | Find (git) files | [`lua/plugins/ui-telescope.lua:17`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L17) |
-| `<leader>be` | `n` | Buffer Explorer | [`lua/plugins/ui-telescope.lua:18`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L18) |
-| `<leader>gw` | `n` | Grep word in cursor | [`lua/plugins/ui-telescope.lua:19`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L19) |
-| `<leader>ff` | `n` | Find (git) files | [`lua/plugins/ui-telescope.lua:22`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L22) |
-| `<leader>fg` | `n` | Find (grep) | [`lua/plugins/ui-telescope.lua:23`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L23) |
-| `<leader>fb` | `n` | Find Buffers | [`lua/plugins/ui-telescope.lua:24`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L24) |
-| `<leader>fr` | `n` | Find Recent | [`lua/plugins/ui-telescope.lua:25`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L25) |
-| `<leader>fmp` | `n` | Find man pages | [`lua/plugins/ui-telescope.lua:26`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L26) |
-| `<leader>fh` | `n` | Find help tags | [`lua/plugins/ui-telescope.lua:27`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L27) |
-| `<leader>fm` | `n` | Find marks | [`lua/plugins/ui-telescope.lua:28`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L28) |
-| `<leader>fd` | `n` | Document Diagnostics | [`lua/plugins/ui-telescope.lua:29`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L29) |
-| `<leader>fD` | `n` | Workspace Diagnostics | [`lua/plugins/ui-telescope.lua:30`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L30) |
-| `<leader>fp` | `n` | Find Plugin File | [`lua/plugins/ui-telescope.lua:31`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L31) |
-| `<leader>sk` | `n` | Keymaps | [`lua/plugins/ui-telescope.lua:33`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L33) |
-| `<leader>sa` | `n` | Auto commands | [`lua/plugins/ui-telescope.lua:35`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L35) |
-| `<leader>sg` | `n` | Grep | [`lua/plugins/ui-telescope.lua:36`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L36) |
-| `<leader>sb` | `n` | Buffer Fuzzy Find | [`lua/plugins/ui-telescope.lua:37`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L37) |
-| `<leader>sh` | `n` | Help Pages | [`lua/plugins/ui-telescope.lua:38`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L38) |
-| `<leader>sC` | `n` | Commands | [`lua/plugins/ui-telescope.lua:39`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L39) |
-| `<leader>sc` | `n` | Command History | [`lua/plugins/ui-telescope.lua:40`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L40) |
-| `<leader>so` | `n` | Options | [`lua/plugins/ui-telescope.lua:41`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L41) |
-| `<leader>sw` | `n` `v` | Word under cursor/Selection | [`lua/plugins/ui-telescope.lua:42`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L42) |
-| `<leader>sr` | `n` | Resume | [`lua/plugins/ui-telescope.lua:44`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L44) |
+| `<leader><leader>` | `n` | Find files | [`lua/plugins/ui-telescope.lua:15`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L15) |
+| `<C-p>` | `n` | Find (git) files | [`lua/plugins/ui-telescope.lua:16`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L16) |
+| `<leader>be` | `n` | Buffer Explorer | [`lua/plugins/ui-telescope.lua:17`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L17) |
+| `<leader>gw` | `n` | Grep word in cursor | [`lua/plugins/ui-telescope.lua:18`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L18) |
+| `<leader>ff` | `n` | Find (git) files | [`lua/plugins/ui-telescope.lua:21`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L21) |
+| `<leader>fg` | `n` | Find (grep) | [`lua/plugins/ui-telescope.lua:22`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L22) |
+| `<leader>fb` | `n` | Find Buffers | [`lua/plugins/ui-telescope.lua:23`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L23) |
+| `<leader>fr` | `n` | Find Recent | [`lua/plugins/ui-telescope.lua:24`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L24) |
+| `<leader>fmp` | `n` | Find man pages | [`lua/plugins/ui-telescope.lua:25`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L25) |
+| `<leader>fh` | `n` | Find help tags | [`lua/plugins/ui-telescope.lua:26`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L26) |
+| `<leader>fm` | `n` | Find marks | [`lua/plugins/ui-telescope.lua:27`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L27) |
+| `<leader>fd` | `n` | Document Diagnostics | [`lua/plugins/ui-telescope.lua:28`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L28) |
+| `<leader>fD` | `n` | Workspace Diagnostics | [`lua/plugins/ui-telescope.lua:29`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L29) |
+| `<leader>fp` | `n` | Find Plugin File | [`lua/plugins/ui-telescope.lua:30`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L30) |
+| `<leader>sk` | `n` | Keymaps | [`lua/plugins/ui-telescope.lua:32`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L32) |
+| `<leader>sa` | `n` | Auto commands | [`lua/plugins/ui-telescope.lua:34`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L34) |
+| `<leader>sg` | `n` | Grep | [`lua/plugins/ui-telescope.lua:35`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L35) |
+| `<leader>sb` | `n` | Buffer Fuzzy Find | [`lua/plugins/ui-telescope.lua:36`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L36) |
+| `<leader>sh` | `n` | Help Pages | [`lua/plugins/ui-telescope.lua:37`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L37) |
+| `<leader>sC` | `n` | Commands | [`lua/plugins/ui-telescope.lua:38`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L38) |
+| `<leader>sc` | `n` | Command History | [`lua/plugins/ui-telescope.lua:39`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L39) |
+| `<leader>so` | `n` | Options | [`lua/plugins/ui-telescope.lua:40`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L40) |
+| `<leader>sw` | `n` `v` | Word under cursor/Selection | [`lua/plugins/ui-telescope.lua:41`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L41) |
+| `<leader>sr` | `n` | Resume | [`lua/plugins/ui-telescope.lua:43`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua#L43) |
 | `d` | `n` | Delete buffer (in buffer explorer) | [`lua/config/utils/telescope.lua`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/config/utils/telescope.lua) |
 | `<C-e>` | `i` `n` | Scope to directory (with picker open) | [`lua/plugins/ui-telescope.lua`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/ui-telescope.lua) |
 | `<C-n>` | `i` | Next item | Built in telescope default |
@@ -482,7 +482,7 @@ This cheatsheet is automatically generated. It includes all keymaps from:
 
 | Keymap | Mode | Description | Source |
 |--------|------|-------------|--------|
-| `<leader>e` | `n` | Open Updater | [`lua/plugins/utils.lua:192`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L192) |
+| `<leader>e` | `n` | Open Updater | [`lua/plugins/utils.lua:196`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L196) |
 
 ## Plugin: vim-easy-align
 
@@ -638,14 +638,14 @@ This cheatsheet is automatically generated. It includes all keymaps from:
 
 | Keymap | Mode | Description | Source |
 |--------|------|-------------|--------|
-| `<leader>wm` | `n` | Maximize window (toggle) | [`lua/plugins/utils.lua:155`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L155) |
-| `<leader>wh` | `n` | Maximize window horizontally | [`lua/plugins/utils.lua:156`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L156) |
-| `<leader>wv` | `n` | Maximize window vertically | [`lua/plugins/utils.lua:157`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L157) |
-| `<leader>we` | `n` | Equalize windows | [`lua/plugins/utils.lua:158`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L158) |
-| `<leader>wa` | `n` | Toggle window autowidth | [`lua/plugins/utils.lua:159`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L159) |
-| `<C-w>a` | `n` | Toggle window autowidth | [`lua/plugins/utils.lua:160`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L160) |
-| `<leader>ww` | `n` | Other Window | [`lua/plugins/utils.lua:162`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L162) |
-| `<leader>wd` | `n` | Delete Window | [`lua/plugins/utils.lua:168`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L168) |
+| `<leader>wm` | `n` | Maximize window (toggle) | [`lua/plugins/utils.lua:159`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L159) |
+| `<leader>wh` | `n` | Maximize window horizontally | [`lua/plugins/utils.lua:160`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L160) |
+| `<leader>wv` | `n` | Maximize window vertically | [`lua/plugins/utils.lua:161`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L161) |
+| `<leader>we` | `n` | Equalize windows | [`lua/plugins/utils.lua:162`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L162) |
+| `<leader>wa` | `n` | Toggle window autowidth | [`lua/plugins/utils.lua:163`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L163) |
+| `<C-w>a` | `n` | Toggle window autowidth | [`lua/plugins/utils.lua:164`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L164) |
+| `<leader>ww` | `n` | Other Window | [`lua/plugins/utils.lua:166`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L166) |
+| `<leader>wd` | `n` | Delete Window | [`lua/plugins/utils.lua:172`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/utils.lua#L172) |
 
 ## Miscellaneous
 
