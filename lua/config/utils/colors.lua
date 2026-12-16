@@ -13,18 +13,21 @@ end
 
 M.SwitchColorschemeKeyMap = { "<leader>uC", M.open_colorscheme_picker, desc = "Colorscheme with preview" }
 
-function M.current_colorscheme(persisted)
-    local current = vim.g.colors_name
-
-    if require("config.utils.lazy").get_plugin("telescope-colorscheme-persist.nvim") then
-        local current_persisted = require("telescope-colorscheme-persist").get_colorscheme()
-
-        if persisted then
-            return current_persisted
-        end
+--- The colorscheme saved by telescope-colorscheme-persist's picker, or nil. Read from its file
+--- directly: requiring the plugin loads telescope, which shouldn't happen at startup.
+function M.saved_colorscheme()
+    local file = vim.fn.stdpath("cache") .. "/telescope-colorscheme-persist/.nvim.colorscheme-persist.lua"
+    local name = vim.fn.filereadable(file) == 1 and vim.fn.readfile(file, "", 1)[1]
+    if name and name ~= "" and name ~= "return nil" then
+        return name
     end
+end
 
-    return current
+function M.current_colorscheme(persisted)
+    if persisted then
+        return M.saved_colorscheme() or vim.g.colors_name
+    end
+    return vim.g.colors_name
 end
 
 function M.get_mode_colors()

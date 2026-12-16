@@ -11,7 +11,8 @@ return {
     {
         "tingey21/telescope-colorscheme-persist.nvim",
         dependencies = { "nvim-telescope/telescope.nvim" },
-        lazy = false,
+        -- Loads with the picker: it requires telescope, so loading it at startup loaded telescope too.
+        -- inkline's config below applies the saved colorscheme at startup instead.
         opts = {
             -- The default keybind needs to be disabled to avoid conflicts with
             -- lazy.nvim's lazy loading behavior using `keys` settings in specs
@@ -70,6 +71,11 @@ return {
         config = function(_, opts)
             require("inkline").setup(opts)
             vim.cmd.colorscheme("inkline")
+            -- Apply the colorscheme last chosen with <leader>uC
+            local saved = Utils.colors.saved_colorscheme()
+            if saved and saved ~= vim.g.colors_name then
+                pcall(vim.cmd.colorscheme, saved)
+            end
         end,
     },
 }
