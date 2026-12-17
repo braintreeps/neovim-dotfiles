@@ -6,8 +6,6 @@ local M = {}
 M.minimum = "0.12"
 M.latest_stable = "0.13"
 
-local has_013 = vim.fn.has("nvim-0.13") == 1
-
 ---@param version vim.Version
 ---@return string
 local function format(version)
@@ -101,13 +99,16 @@ function M.ensure_supported(version, config_dir)
     return false
 end
 
---- Briefly highlights yanked text, and on 0.13 pasted text too.
+--- Briefly highlights yanked text, and pasted text too where Neovim has TextPutPost and
+--- vim.hl.hl_op() (0.13). Checks for both rather than the version, because early 0.13
+--- development builds have neither.
 ---@param group integer|string augroup for the autocmd
 function M.highlight_yank_and_put(group)
-    vim.api.nvim_create_autocmd(has_013 and { "TextYankPost", "TextPutPost" } or "TextYankPost", {
+    local has_put = vim.hl.hl_op ~= nil and vim.fn.exists("##TextPutPost") == 1
+    vim.api.nvim_create_autocmd(has_put and { "TextYankPost", "TextPutPost" } or "TextYankPost", {
         group = group,
         callback = function()
-            if has_013 then
+            if has_put then
                 vim.hl.hl_op()
             else
                 vim.hl.on_yank()
