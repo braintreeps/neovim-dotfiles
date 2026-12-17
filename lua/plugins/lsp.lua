@@ -112,21 +112,21 @@ return {
                 sorbet = {
                     mason = false,
                     filetypes = { "ruby" },
-                    -- Runs in the project root, so `bundle exec` uses that project's Gemfile and
-                    -- Sorbet reads its sorbet/config, wherever Neovim was opened
+                    -- Runs in the project root with that project's Gemfile, wherever Neovim was opened
+                    -- and whatever BUNDLE_GEMFILE it inherited, so Sorbet reads its sorbet/config
                     cmd = function(dispatchers, config)
-                        return vim.lsp.rpc.start(
-                            { "bundle", "exec", "srb", "tc", "--lsp" },
-                            dispatchers,
-                            { cwd = config.root_dir }
-                        )
+                        -- Neovim before 0.11.3 doesn't pass config; the buffer starting Sorbet is current
+                        local root = config and config.root_dir or Utils.lsp.sorbet_root(vim.api.nvim_get_current_buf())
+                        root = root or vim.fn.getcwd()
+                        return vim.lsp.rpc.start({ "bundle", "exec", "srb", "tc", "--lsp" }, dispatchers, {
+                            cwd = root,
+                            env = { BUNDLE_GEMFILE = root .. "/Gemfile" },
+                        })
                     end,
                     root_dir = function(bufnr, on_dir)
-                        -- vim.fs.root would return the sorbet/ directory, not the project
-                        local file = vim.api.nvim_buf_get_name(bufnr)
-                        local config = vim.fs.find("sorbet/config", { upward = true, path = vim.fs.dirname(file) })[1]
-                        if config then
-                            on_dir(vim.fs.dirname(vim.fs.dirname(config)))
+                        local root = Utils.lsp.sorbet_root(bufnr)
+                        if root then
+                            on_dir(root)
                         end
                     end,
                 },
@@ -247,14 +247,8 @@ return {
             vim.diagnostic.config(vim.deepcopy(opts.diagnostics))
 
             -- Sorbet is enabled here rather than in filetype_tooling: its root_dir only starts it in
-            -- projects with a sorbet/config, and keymaps shouldn't call it missing anywhere else
-            if opts.server_defs.sorbet then
-                vim.lsp.config(
-                    "sorbet",
-                    vim.tbl_deep_extend("force", { capabilities = capabilities }, opts.server_defs.sorbet)
-                )
-                vim.lsp.enable("sorbet")
-            end
+            -- Sorbet projects, and keymaps shouldn't call it missing anywhere else
+            Utils.lsp.enable_server("sorbet", opts.server_defs, capabilities)
 
             -- Add FileType autocmd for lazy tooling installation
             local lsp_opts = {
