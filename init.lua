@@ -1,8 +1,6 @@
 local Utils = require("config.utils")
 
-local support, support_message = Utils.compat.status()
-if support == "unsupported" then
-    vim.notify(support_message, vim.log.levels.ERROR)
+if not Utils.compat.ensure_supported() then
     return
 end
 

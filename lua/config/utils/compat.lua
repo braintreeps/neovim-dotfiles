@@ -63,6 +63,32 @@ function M.notes(version)
     }
 end
 
+--- Whether the config should keep loading on `version`. On an unsupported version it shows one
+--- error and takes `config_dir` and its after/ directory off 'runtimepath', so their ftplugin,
+--- ftdetect, and after/ files don't run either. Runs before anything else in init.lua, so it only
+--- uses APIs that older Neovim versions have.
+---@param version? vim.Version defaults to the running Neovim
+---@param config_dir? string defaults to stdpath("config")
+---@return boolean
+function M.ensure_supported(version, config_dir)
+    local status, message = M.status(version)
+    if status ~= "unsupported" then
+        return true
+    end
+    vim.notify(message, vim.log.levels.ERROR)
+    local function key(path)
+        return (vim.fn.resolve(vim.fs.normalize(path)):gsub("/$", ""))
+    end
+    local dir = key(config_dir or vim.fn.stdpath("config"))
+    for _, path in ipairs(vim.opt.rtp:get()) do
+        local entry = key(path)
+        if entry == dir or entry == dir .. "/after" then
+            vim.opt.rtp:remove(path)
+        end
+    end
+    return false
+end
+
 --- Briefly highlights yanked text, and on 0.13 pasted text too.
 ---@param group integer|string augroup for the autocmd
 function M.highlight_yank_and_put(group)
