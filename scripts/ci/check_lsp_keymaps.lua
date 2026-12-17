@@ -100,6 +100,35 @@ for _, lhs in ipairs({ "gra", "gri", "grn", "grr", "grt", "grx" }) do
     check(vim.fn.maparg(lhs, "n") == "", "Neovim's default " .. lhs .. " keymap is removed")
 end
 
+-- ]d jumps to the next diagnostic and opens its float, without a deprecated diagnostic option
+local deprecated = {}
+local deprecate = vim.deprecate
+vim.deprecate = function(name)
+    deprecated[#deprecated + 1] = name
+end
+local diag_buf = vim.api.nvim_create_buf(true, false)
+vim.api.nvim_set_current_buf(diag_buf)
+vim.api.nvim_buf_set_lines(diag_buf, 0, -1, false, { "one", "two" })
+vim.diagnostic.set(vim.api.nvim_create_namespace("check_lsp_keymaps"), diag_buf, {
+    { lnum = 1, col = 0, message = "broken", severity = vim.diagnostic.severity.ERROR },
+})
+vim.api.nvim_win_set_cursor(0, { 1, 0 })
+vim.fn.maparg("]d", "n", false, true).callback()
+local function floats()
+    return vim.tbl_filter(function(win)
+        return vim.api.nvim_win_get_config(win).relative ~= ""
+    end, vim.api.nvim_list_wins())
+end
+check(vim.api.nvim_win_get_cursor(0)[1] == 2, "]d moves to the next diagnostic")
+wait_for(function()
+    return #floats() == 1
+end, "]d to open the diagnostic float")
+check(#deprecated == 0, "]d uses no deprecated option: " .. table.concat(deprecated, ", "))
+for _, win in ipairs(floats()) do
+    vim.api.nvim_win_close(win, true)
+end
+vim.deprecate = deprecate
+
 -- A buffer that already had FileType when setup runs (as when opened from the command line)
 local early = vim.api.nvim_create_buf(true, false)
 vim.bo[early].filetype = "java"
