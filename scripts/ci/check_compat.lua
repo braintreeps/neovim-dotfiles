@@ -23,6 +23,12 @@ check(status("0.12.7") == "previous", "0.12.7 is the previous stable")
 check(status("0.13.0") == "latest", "0.13.0 is the latest stable")
 check(status("0.13.2") == "latest", "a 0.13 patch release is the latest stable")
 check(status("0.14.0-dev") == "development", "0.14 nightly is a development build")
+check(status("0.13.0-dev") == "development", "a 0.13 prerelease is a development build, not a stable release")
+check(status("0.13.1-dev") == "development", "a build between 0.13 releases is a development build")
+check(status("0.12.0-dev") == "unsupported", "a 0.12 prerelease predates 0.12.0, so it is unsupported")
+check(status("0.14.0") == "newer", "a stable release after latest_stable is newer than the window")
+local _, newer_message = status("0.14.0")
+check(newer_message:find(compat.latest_stable, 1, true), "the newer message names the latest tested release")
 
 local _, message = status("0.11.7")
 check(
@@ -37,6 +43,8 @@ end
 check(notes("0.11.7") == "", "no notes for an unsupported version")
 check(notes("0.12.7"):find("Q", 1, true), "0.12 notes the Q change in 0.13")
 check(notes("0.13.0"):find("Q", 1, true), "0.13 notes the Q change from 0.12")
+check(notes("0.14.0"):find("Q adds cursors", 1, true), "a newer release gets the 0.13 Q note")
+check(notes("0.13.0-dev"):find("Q adds cursors", 1, true), "a 0.13 development build gets the 0.13 Q note")
 
 -- An unsupported Neovim stops the config with one error, and takes the config directory off
 -- 'runtimepath' so its ftplugin and after/ files don't run either
