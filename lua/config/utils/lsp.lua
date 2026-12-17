@@ -57,7 +57,14 @@ local function install_gems(gems, lsp_opts)
         pcall(vim.lsp.enable, server)
     end
 
-    for gem_name, server in pairs(gems) do
+    -- Gems sharing a bundle install show its progress under the first one to ask. Sorting
+    -- descending puts ruby-lsp before rubocop, so the display is ruby-lsp's.
+    local names = vim.tbl_keys(gems)
+    table.sort(names, function(a, b)
+        return a > b
+    end)
+    for _, gem_name in ipairs(names) do
+        local server = gems[gem_name]
         -- Check if the executable is already available before trying gem install
         if vim.fn.executable(gem_name) == 1 then
             -- Server is already available, so configure and enable it
