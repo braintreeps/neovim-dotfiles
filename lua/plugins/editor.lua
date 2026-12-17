@@ -40,14 +40,29 @@ return {
         keys = {
             { "<Leader>bl", "<cmd>Gitsigns toggle_current_line_blame<CR>", desc = "Toggle Line Blame" },
             { "<leader>gB", "<cmd>Gitsigns toggle_current_line_blame<CR>", desc = "Toggle Line Blame" },
-            { "]h", "<cmd>Gitsigns next_hunk<CR>", desc = "Next git hunk" },
-            { "[h", "<cmd>Gitsigns prev_hunk<CR>", desc = "Prev git hunk" },
+            { "]h", "<cmd>Gitsigns nav_hunk next<CR>", desc = "Next git hunk" },
+            { "[h", "<cmd>Gitsigns nav_hunk prev<CR>", desc = "Prev git hunk" },
             { "ih", ":<C-U>Gitsigns select_hunk<CR>", desc = "Select git hunk", mode = { "o", "x" } },
             { "<leader>gr", "<cmd>Gitsigns reset_hunk<CR>", desc = "[g]it [r]eset hunk" },
             { "<leader>gR", "<cmd>Gitsigns reset_buffer<CR>", desc = "[g]it [R]eset buffer" },
             { "<leader>gs", "<cmd>Gitsigns stage_hunk<CR>", desc = "[g]it [s]tage hunk" },
             { "<leader>gS", "<cmd>Gitsigns stage_buffer<CR>", desc = "[g]it [S]tage buffer" },
-            { "<leader>gu", "<cmd>Gitsigns undo_stage_hunk<CR>", desc = "[g]it [u]nstage hunk" },
+            {
+                "<leader>gu",
+                function()
+                    -- stage_hunk unstages a staged hunk, but stages an unstaged one under the cursor.
+                    local gs = require("gitsigns")
+                    local lnum = vim.api.nvim_win_get_cursor(0)[1]
+                    for _, hunk in ipairs(gs.get_hunks() or {}) do
+                        local first = hunk.added.start
+                        if lnum >= first and lnum <= first + math.max(hunk.added.count, 1) - 1 then
+                            return vim.notify("The hunk under the cursor is not staged", vim.log.levels.WARN)
+                        end
+                    end
+                    gs.stage_hunk()
+                end,
+                desc = "[g]it [u]nstage hunk",
+            },
             { "<leader>gd", "<cmd>Gitsigns diffthis<CR>", desc = "[g]it [d]iff this" },
             { "<leader>gD", '<cmd>Gitsigns diffthis "~"<CR>', desc = "[g]it [D]iff this ~" },
             { "<leader>gi", "<cmd>Gitsigns preview_hunk_inline<CR>", desc = "[g]it [i]nspect hunk" },
@@ -103,7 +118,6 @@ return {
                 bind_to_cwd = false,
                 use_libuv_file_watcher = true,
                 filtered_items = {
-                    hide_hidden = false,
                     hide_dotfiles = false,
                 },
             },
@@ -121,10 +135,7 @@ return {
             },
             default_component_configs = {
                 indent = {
-                    with_expanders = true, -- if nil and file nesting is enabled, will enable expanders
-                    expander_collapsed = "",
-                    expander_expanded = "",
-                    expander_highlight = "NeoTreeExpander",
+                    with_expanders = true,
                 },
             },
         },
@@ -179,6 +190,7 @@ return {
         --  - `nvim-ufo` provides automatic fold creation, additional keymaps, and cosmetic enhancements to folds
         --  - `statuscol.nvim` provides a clickable status column with fold indicators similar to in other editors
         "cosmicbuffalo/lazy_ufo_recipe",
+        tag = "v1.0.0",
         enabled = false, -- Toggle this in your personal dotfiles to enable this recipe
         -- opts = {
         -- 	enable_next_line_virt_text = true,   -- optional, toggle this to enable "next line" virtual text in folds
@@ -192,6 +204,7 @@ return {
         -- - `eyeliner.nvim` adds visual indicators for the next f/t/F/T targets (cosmetic only, on by default)
         -- - `mini.jump` allows you to repeat/traverse f/t jumps with f/t keys (functinality change, off by default)
         "cosmicbuffalo/lazy_jumpliner_recipe",
+        tag = "v1.0.0",
         opts = {
             enable_eyeliner_by_default = true, -- Toggle this off to disable eyeliner by default
             enable_mini_jump = false, -- Toggle this on to enable mini jump

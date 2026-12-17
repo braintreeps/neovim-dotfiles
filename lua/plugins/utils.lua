@@ -69,6 +69,10 @@ return {
             indent = {
                 enabled = false,
             },
+            -- Show vim.ui.select menus (LSP code actions and others) in a snacks picker
+            picker = {
+                ui_select = true,
+            },
             dashboard = {
                 enabled = false,
                 preset = {
@@ -123,6 +127,20 @@ return {
                 end,
                 desc = "Scratch [b]uffer [S]elect",
             },
+            {
+                "<leader>bd",
+                function()
+                    Snacks.bufdelete()
+                end,
+                desc = "Delete Buffer",
+            },
+            {
+                "<leader>bD",
+                function()
+                    Snacks.bufdelete({ force = true })
+                end,
+                desc = "Delete Buffer (Force)",
+            },
         },
     },
     {
@@ -160,6 +178,7 @@ return {
     },
     {
         "cosmicbuffalo/updater.nvim",
+        tag = "v2.1.0",
         event = "VimEnter", -- Needs to be loaded early so that it can check for updates on startup
         opts = {
             versioned_releases_only = true,
@@ -244,6 +263,7 @@ return {
     },
     {
         "cosmicbuffalo/super_lazy.nvim",
+        tag = "v1.2.0",
         lazy = false,
         opts = {
             lockfile_repo_dirs = {
@@ -255,6 +275,7 @@ return {
     },
     {
         "cosmicbuffalo/root_swapper.nvim",
+        tag = "v1.0.1",
     },
 
     {

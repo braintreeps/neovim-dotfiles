@@ -87,24 +87,6 @@ return {
                                 "Object",
                             },
                         },
-                        treesitter = {
-                            valid_types = {
-                                -- TODO: This filtering doesn't actually work
-                                -- Customize this list to control what can show
-                                -- up as breadcrumbs in the dropbar winbar for
-                                -- treesitter source
-                                "class",
-                                "constructor",
-                                "do_statement",
-                                "function",
-                                "if_statement",
-                                "method",
-                                "namespace",
-                                "table",
-                                "type",
-                                "object",
-                            },
-                        },
                     },
                     icons = {
                         -- Icons for dropbar can be customized here

@@ -61,72 +61,28 @@ return {
                     end
                 end,
             },
-            incremental_selection = {
-                enable = true,
-            },
-            indent = {
-                enable = true,
-                disable = { "ruby" }, -- TODO: confirm still needed
-            },
-            endwise = {
-                enable = true,
-            },
             ensure_installed = Utils.treesitter.ensure_installed,
         },
         config = function(_, opts)
             local TS = require("nvim-treesitter")
 
-            -- Patch treesitter logger to use fidget directly
+            -- Route nvim-treesitter's log output to fidget. Every logger, including the module-level
+            -- one, looks its methods up on `log.Logger`. The installer returns `logger:error(...)` to
+            -- report a failure, so `error` must return the message.
             local ok, log = pcall(require, "nvim-treesitter.log")
-            if ok and log then
+            if ok and log and log.Logger then
                 local fidget = require("fidget.notification")
-                local original_new = log.new
-
-                log.new = function(ctx)
-                    local logger = original_new(ctx)
-                    local prefix = "[nvim-treesitter/" .. ctx .. "]"
-
-                    logger.info = function(self, fmt, ...)
-                        fidget.notify(prefix .. ": " .. string.format(fmt, ...), vim.log.levels.INFO, {
+                local labels = { info = ": ", warn = " warning: ", error = " error: " }
+                for level, label in pairs(labels) do
+                    log.Logger[level] = function(self, fmt, ...)
+                        local msg = fmt:format(...)
+                        local prefix = self.ctx and ("[nvim-treesitter/" .. self.ctx .. "]") or "[nvim-treesitter]"
+                        fidget.notify(prefix .. label .. msg, vim.log.levels[level:upper()], {
                             group = "treesitter",
-                            annote = ctx,
+                            annote = self.ctx or "install",
                         })
+                        return msg
                     end
-                    logger.warn = function(self, fmt, ...)
-                        fidget.notify(prefix .. " warning: " .. string.format(fmt, ...), vim.log.levels.WARN, {
-                            group = "treesitter",
-                            annote = ctx,
-                        })
-                    end
-                    logger.error = function(self, fmt, ...)
-                        fidget.notify(prefix .. " error: " .. string.format(fmt, ...), vim.log.levels.ERROR, {
-                            group = "treesitter",
-                            annote = ctx,
-                        })
-                    end
-
-                    return logger
-                end
-
-                -- Patch module-level log functions too
-                local module_prefix = "[nvim-treesitter]"
-                log.info = function(fmt, ...)
-                    fidget.notify(module_prefix .. ": " .. string.format(fmt, ...), vim.log.levels.INFO, {
-                        group = "treesitter",
-                        annote = "install",
-                    })
-                end
-                log.warn = function(fmt, ...)
-                    fidget.notify(module_prefix .. " warning: " .. string.format(fmt, ...), vim.log.levels.WARN, {
-                        group = "treesitter",
-                        annote = "install",
-                    })
-                end
-                log.error = function(fmt, ...)
-                    fidget.notify(module_prefix .. " error: " .. string.format(fmt, ...), vim.log.levels.ERROR, {
-                        group = "treesitter",
-                        annote = "install",
-                    })
                 end
             end
 
