@@ -111,6 +111,7 @@ return {
                 -- ruby-lsp leaves hover, definition and references in typed files to it.
                 sorbet = {
                     mason = false,
+                    filetypes = { "ruby" },
                     -- Runs in the project root, so `bundle exec` uses that project's Gemfile and
                     -- Sorbet reads its sorbet/config, wherever Neovim was opened
                     cmd = function(dispatchers, config)
