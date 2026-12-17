@@ -80,19 +80,33 @@ check(
 check(not ftplugin_runs(), "an unsupported version doesn't run the config's ftplugins")
 vim.fn.delete(config_dir, "rf")
 
--- Yanks are highlighted on every supported version, pastes only from 0.13
-local group = vim.api.nvim_create_augroup("check_compat", { clear = true })
-compat.highlight_yank_and_put(group)
-local events = {}
-for _, autocmd in ipairs(vim.api.nvim_get_autocmds({ group = group })) do
-    events[autocmd.event] = true
+-- Yanking highlights the yanked text on every supported version, and pasting highlights the pasted
+-- text where Neovim has TextPutPost, without errors or deprecated calls
+compat.highlight_yank_and_put(vim.api.nvim_create_augroup("check_compat", { clear = true }))
+local deprecated = {}
+local deprecate = vim.deprecate
+vim.deprecate = function(name)
+    deprecated[#deprecated + 1] = name
 end
-check(events.TextYankPost, "yanks are highlighted")
-if vim.fn.has("nvim-0.13") == 1 then
-    check(events.TextPutPost, "pastes are highlighted on 0.13")
-else
-    check(not events.TextPutPost, "pastes are not highlighted before 0.13")
+local hl_buf = vim.api.nvim_create_buf(true, false)
+vim.api.nvim_set_current_buf(hl_buf)
+vim.api.nvim_buf_set_lines(hl_buf, 0, -1, false, { "hello world" })
+local function highlighted()
+    return #vim.api.nvim_buf_get_extmarks(hl_buf, -1, 0, -1, {}) > 0
 end
+local yanked, yank_err = pcall(vim.cmd, "normal! yiw")
+check(yanked, "yanking runs the highlight without errors: " .. tostring(yank_err))
+check(highlighted(), "yanked text is highlighted")
+vim.api.nvim_buf_clear_namespace(hl_buf, -1, 0, -1)
+local put, put_err = pcall(vim.cmd, "normal! p")
+check(put, "pasting runs without errors: " .. tostring(put_err))
+local has_put_event = vim.fn.exists("##TextPutPost") == 1
+check(
+    highlighted() == has_put_event,
+    has_put_event and "pasted text is highlighted" or "pasted text isn't highlighted without TextPutPost"
+)
+vim.deprecate = deprecate
+check(#deprecated == 0, "the highlight uses no deprecated function: " .. table.concat(deprecated, ", "))
 
 if #failures > 0 then
     io.stderr:write("config.utils.compat checks failed:\n" .. table.concat(failures, "\n") .. "\n")
