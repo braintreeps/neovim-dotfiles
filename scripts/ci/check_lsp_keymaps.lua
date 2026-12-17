@@ -95,6 +95,11 @@ end
 
 lsp_utils.setup_keymaps(opts)
 
+-- Neovim's default gr* keymaps are removed, so the buffer-local gr doesn't wait for a longer match
+for _, lhs in ipairs({ "gra", "gri", "grn", "grr", "grt", "grx" }) do
+    check(vim.fn.maparg(lhs, "n") == "", "Neovim's default " .. lhs .. " keymap is removed")
+end
+
 -- A buffer that already had FileType when setup runs (as when opened from the command line)
 local early = vim.api.nvim_create_buf(true, false)
 vim.bo[early].filetype = "java"
