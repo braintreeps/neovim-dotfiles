@@ -108,9 +108,7 @@ return {
                     -- Runs in the project root with that project's Gemfile, wherever Neovim was opened
                     -- and whatever BUNDLE_GEMFILE it inherited, so Sorbet reads its sorbet/config
                     cmd = function(dispatchers, config)
-                        -- Neovim before 0.11.3 doesn't pass config; the buffer starting Sorbet is current
-                        local root = config and config.root_dir or Utils.lsp.sorbet_root(vim.api.nvim_get_current_buf())
-                        root = root or vim.fn.getcwd()
+                        local root = config.root_dir or vim.fn.getcwd()
                         return vim.lsp.rpc.start({ "bundle", "exec", "srb", "tc", "--lsp" }, dispatchers, {
                             cwd = root,
                             env = { BUNDLE_GEMFILE = root .. "/Gemfile" },

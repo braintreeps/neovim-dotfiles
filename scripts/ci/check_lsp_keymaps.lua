@@ -4,7 +4,8 @@
 -- Run from the repo root: nvim --clean --headless -l scripts/ci/check_lsp_keymaps.lua
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 vim.opt.rtp:prepend(root)
--- `nvim -l` on 0.11 runs this before ftplugins are enabled; the ftplugin/sql.lua check needs them
+-- `nvim -l` without --clean, as CI runs it, starts with filetype plugins off; the ftplugin/sql.lua
+-- check needs them
 vim.cmd("filetype plugin on")
 
 local lsp_utils = require("config.utils.lsp")
