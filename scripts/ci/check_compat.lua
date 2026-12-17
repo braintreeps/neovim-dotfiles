@@ -3,6 +3,9 @@
 -- Run from the repo root: nvim --clean --headless -l scripts/ci/check_compat.lua
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 vim.opt.rtp:prepend(root)
+-- `nvim -l` without --clean, as CI runs it, starts with filetype plugins off; the ftplugin checks
+-- need them
+vim.cmd("filetype plugin on")
 
 local compat = require("config.utils.compat")
 
