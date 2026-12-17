@@ -191,6 +191,11 @@ local function set_keymap(modes, lhs, rhs, set_opts)
     vim.keymap.set(modes, lhs, rhs, vim.tbl_deep_extend("force", defaults, set_opts or {}))
 end
 
+---@param bufnr integer
+local function open_diagnostic_float(_, bufnr)
+    vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+end
+
 --- Sets the keymaps that don't need an attached server (diagnostics, :LspInfo). They are
 --- global, so they also work in buffers whose server failed to start.
 --- @param opts table nvim-lspconfig opts (uses `keymap`)
@@ -214,13 +219,13 @@ function M.setup_keymaps(opts)
     set_keymap(
         "n",
         opts.keymap.jump_to_prev_diagnostic,
-        function() vim.diagnostic.jump({ count = -1, float = true }) end,
+        function() vim.diagnostic.jump({ count = -1, on_jump = open_diagnostic_float }) end,
         { desc = "LSP: jump to previous [d]iagnostic" }
     )
     set_keymap(
         "n",
         opts.keymap.jump_to_next_diagnostic,
-        function() vim.diagnostic.jump({ count = 1, float = true }) end,
+        function() vim.diagnostic.jump({ count = 1, on_jump = open_diagnostic_float }) end,
         { desc = "LSP: jump to next [d]iagnostic" }
     )
     set_keymap(
