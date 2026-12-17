@@ -1,4 +1,11 @@
 local Utils = require("config.utils")
+
+local support, support_message = Utils.compat.status()
+if support == "unsupported" then
+    vim.notify(support_message, vim.log.levels.ERROR)
+    return
+end
+
 -- set up options and any personal options
 require("config.options")
 if Utils.config_path_exists("/lua/personal/options.lua") then
