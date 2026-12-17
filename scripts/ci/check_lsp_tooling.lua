@@ -85,6 +85,30 @@ end
 check(lsp_utils.java_home({ "11" }) == nil, "missing JDK resolves to nil")
 check(lsp_utils.java_home({ "11" }) == nil and mise_calls == 1, "a missed JDK lookup is cached")
 
+-- Java project roots: the nearest Gradle or Maven wrapper, else the git repository
+local java_tmp = vim.fs.normalize(vim.fn.tempname())
+local function touch(path)
+    vim.fn.mkdir(vim.fs.dirname(path), "p")
+    vim.fn.writefile({}, path)
+end
+vim.fn.mkdir(java_tmp .. "/repo/.git", "p")
+touch(java_tmp .. "/repo/svc/mvnw")
+touch(java_tmp .. "/repo/svc/src/Main.java")
+vim.fn.mkdir(java_tmp .. "/gradle/.git", "p")
+touch(java_tmp .. "/gradle/gradlew")
+touch(java_tmp .. "/gradle/app/src/Main.java")
+vim.fn.mkdir(java_tmp .. "/plain/.git", "p")
+touch(java_tmp .. "/plain/src/Main.java")
+touch(java_tmp .. "/none/src/Main.java")
+local function java_root(path)
+    return lsp_utils.java_root(java_tmp .. path)
+end
+check(java_root("/repo/svc/src/Main.java") == java_tmp .. "/repo/svc", "a Maven wrapper beats the git repository")
+check(java_root("/gradle/app/src/Main.java") == java_tmp .. "/gradle", "a Gradle wrapper is the root")
+check(java_root("/plain/src/Main.java") == java_tmp .. "/plain", "the git repository is the fallback root")
+check(java_root("/none/src/Main.java") == nil, "no wrapper or repository means no root")
+vim.fn.delete(java_tmp, "rf")
+
 if #failures > 0 then
     io.stderr:write("LSP tooling checks failed:\n" .. table.concat(failures, "\n") .. "\n")
     os.exit(1)
