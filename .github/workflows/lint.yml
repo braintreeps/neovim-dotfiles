@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        nvim: [v0.11.7, nightly]
+        nvim: [v0.12.7, v0.13.0, nightly]
 
     steps:
       - uses: actions/checkout@v4
