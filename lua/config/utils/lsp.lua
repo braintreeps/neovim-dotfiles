@@ -57,7 +57,14 @@ local function install_gems(gems, lsp_opts)
         pcall(vim.lsp.enable, server)
     end
 
-    for gem_name, server in pairs(gems) do
+    -- Gems sharing a bundle install show its progress under the first one to ask. Sorting
+    -- descending puts ruby-lsp before rubocop, so the display is ruby-lsp's.
+    local names = vim.tbl_keys(gems)
+    table.sort(names, function(a, b)
+        return a > b
+    end)
+    for _, gem_name in ipairs(names) do
+        local server = gems[gem_name]
         -- Check if the executable is already available before trying gem install
         if vim.fn.executable(gem_name) == 1 then
             -- Server is already available, so configure and enable it
@@ -71,6 +78,47 @@ local function install_gems(gems, lsp_opts)
             end)
         end
     end
+end
+
+--- The project root for a buffer in a project set up for Sorbet: a sorbet/config, `bundle` to run
+--- it, and sorbet-static in the project's Gemfile.lock. nil anywhere else, so Sorbet isn't started
+--- where it would exit at once, again for every Ruby buffer opened there.
+---@param bufnr integer
+---@return string?
+function M.sorbet_root(bufnr)
+    local file = vim.api.nvim_buf_get_name(bufnr)
+    local config = vim.fs.find("sorbet/config", { upward = true, path = vim.fs.dirname(file) })[1]
+    if not config or vim.fn.executable("bundle") == 0 then
+        return nil
+    end
+    -- vim.fs.root would give the sorbet/ directory, not the project
+    local root = vim.fs.dirname(vim.fs.dirname(config))
+    local lockfile = root .. "/Gemfile.lock"
+    if vim.fn.filereadable(lockfile) == 0 then
+        return nil
+    end
+    for _, line in ipairs(vim.fn.readfile(lockfile)) do
+        if line:match("^%s+sorbet%-static%s") or line:match("^%s+sorbet%-static$") then
+            return root
+        end
+    end
+end
+
+--- Configures and enables a server from `server_defs` that isn't in `filetype_tooling`, because its
+--- `root_dir` decides where it runs (e.g. sorbet). Does nothing when its definition is false or
+--- missing, which is how a personal config turns it off.
+---@param server string
+---@param server_defs table<string, table|false>
+---@param capabilities? table
+---@return boolean enabled
+function M.enable_server(server, server_defs, capabilities)
+    local def = server_defs[server]
+    if not def then
+        return false
+    end
+    vim.lsp.config(server, vim.tbl_deep_extend("force", { capabilities = capabilities }, def))
+    vim.lsp.enable(server)
+    return true
 end
 
 function M.ensure_for_filetype(ft, lsp_opts)

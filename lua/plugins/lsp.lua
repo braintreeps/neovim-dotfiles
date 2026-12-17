@@ -102,8 +102,34 @@ return {
                     reuse_client = function(client, config)
                         return client.name == config.name and client.root_dir == config.root_dir
                     end,
+                    -- The rubocop server lints and formats. ruby-lsp's RuboCop add-on would
+                    -- report every offense a second time and offer a second formatter.
+                    init_options = { formatter = "none", linters = {} },
                 },
                 rubocop = { mason = false },
+                -- Sorbet's server, from the project's bundle, only in projects set up for Sorbet.
+                -- ruby-lsp leaves hover, definition and references in typed files to it.
+                sorbet = {
+                    mason = false,
+                    filetypes = { "ruby" },
+                    -- Runs in the project root with that project's Gemfile, wherever Neovim was opened
+                    -- and whatever BUNDLE_GEMFILE it inherited, so Sorbet reads its sorbet/config
+                    cmd = function(dispatchers, config)
+                        -- Neovim before 0.11.3 doesn't pass config; the buffer starting Sorbet is current
+                        local root = config and config.root_dir or Utils.lsp.sorbet_root(vim.api.nvim_get_current_buf())
+                        root = root or vim.fn.getcwd()
+                        return vim.lsp.rpc.start({ "bundle", "exec", "srb", "tc", "--lsp" }, dispatchers, {
+                            cwd = root,
+                            env = { BUNDLE_GEMFILE = root .. "/Gemfile" },
+                        })
+                    end,
+                    root_dir = function(bufnr, on_dir)
+                        local root = Utils.lsp.sorbet_root(bufnr)
+                        if root then
+                            on_dir(root)
+                        end
+                    end,
+                },
                 basedpyright = {},
                 bashls = { mason = "bash-language-server" },
                 terraformls = {
@@ -219,6 +245,10 @@ return {
             Utils.lsp.setup_keymaps(opts)
             Utils.lsp.setup_buffer_keymaps(opts)
             vim.diagnostic.config(vim.deepcopy(opts.diagnostics))
+
+            -- Sorbet is enabled here rather than in filetype_tooling: its root_dir only starts it in
+            -- Sorbet projects, and keymaps shouldn't call it missing anywhere else
+            Utils.lsp.enable_server("sorbet", opts.server_defs, capabilities)
 
             -- Add FileType autocmd for lazy tooling installation
             local lsp_opts = {

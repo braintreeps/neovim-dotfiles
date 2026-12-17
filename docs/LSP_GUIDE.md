@@ -23,7 +23,7 @@ This config comes pre-configured with LSP support for:
 - **Kotlin** (`kotlin_lsp`, needs a JDK 17 or newer; a mise-managed JDK is found automatically)
 - **Lua** (`lua_ls`)
 - **Python** (`basedpyright`)
-- **Ruby** (`ruby_lsp`, `rubocop`)
+- **Ruby** (`ruby_lsp`, `rubocop`, and `sorbet` in Sorbet projects; see [Sorbet](#sorbet))
 - **Terraform** (`terraformls`, and `tflint` in projects that have a `.tflint.hcl`)
 - **TypeScript/JavaScript** (`ts_ls`)
 - **YAML** (`yamlls`)
@@ -77,6 +77,33 @@ return {
 ```
 
 You can find Mason package names by pressing `/` in `:Mason` (`<Leader>cm`).
+
+### Sorbet
+
+In a project set up for Sorbet, ruby-lsp leaves hover, go-to-definition, references and rename in `# typed: true` (and stricter) files to Sorbet. So the `sorbet` server starts for a Ruby buffer when its project has:
+
+- a `sorbet/config`
+- `sorbet-static` in its `Gemfile.lock`
+- `bundle` on `PATH`
+
+It runs `bundle exec srb tc --lsp` from the project root with that project's Gemfile, so it uses the Sorbet in the project's bundle. Nothing is downloaded, and other projects never start it.
+
+Sorbet keeps the whole project in memory: about 1.4 GB on gateway. To turn it off, set it to `false` in `~/.config/nvim/lua/personal/plugins/lsp.lua`:
+
+```lua
+return {
+  {
+    "neovim/nvim-lspconfig",
+    opts = {
+      server_defs = {
+        sorbet = false,
+      },
+    },
+  },
+}
+```
+
+ruby-lsp and rubocop keep working without it, but in `typed: true` files most hover and go-to-definition requests come back empty.
 
 > [!NOTE]
 > If you think your new LSP server would be useful for others and should be a Braintree default LSP server, feel free to open a PR that adds it to `server_defs` and `filetype_tooling` in [lua/plugins/lsp.lua](../lua/plugins/lsp.lua).
