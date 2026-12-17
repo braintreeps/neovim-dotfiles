@@ -1,4 +1,9 @@
 local Utils = require("config.utils")
+
+if not Utils.compat.ensure_supported() then
+    return
+end
+
 -- set up options and any personal options
 require("config.options")
 if Utils.config_path_exists("/lua/personal/options.lua") then
@@ -47,8 +52,8 @@ require("lazy").setup({
             disabled_plugins = {
                 "gzip",
                 "tarPlugin",
-                "tohtml",
                 "tutor",
+                "zip",
                 "zipPlugin",
             },
         },

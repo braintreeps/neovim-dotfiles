@@ -43,6 +43,7 @@ When you first open a file in a supported language, the LSP server is automatica
 ### Manual Management
 - **`:Mason`** / **`<Leader>cm`** - Open Mason to manage language servers
 - **`:LspInfo`** - See which servers are running for current file
+- **`:lsp restart`**, **`:lsp stop`**, **`:lsp enable`**, **`:lsp disable`** - Neovim's built-in commands for managing servers. With no server name, `restart` and `stop` act on the servers attached to the current buffer (`:help :lsp`)
 
 ## Adding New Languages
 
@@ -178,7 +179,7 @@ opts = {
 1. Run `:checkhealth braintree-neovim`. It validates the `server_defs` and `filetype_tooling` contract and reports servers that are named but not defined
 2. Check if server is installed: `<Leader>cm` and make sure your server is in the "Installed" section
 3. Check if server is running: `:LspInfo`
-4. Restart LSP: `:LspRestart`
+4. Restart LSP: `:lsp restart` restarts the current buffer's servers, and `:lsp restart lua_ls` restarts one by name
 5. Check LSP logs for issues: `:LspLog`
 
 ### Server Won't Install?
@@ -192,7 +193,7 @@ opts = {
 
 ### Performance Issues?
 1. Check LSP logs with `:LspLog`
-2. Turn off LSP with `:LspStop`
+2. Stop the current buffer's servers with `:lsp stop`
 
 ## Advanced Configuration
 
@@ -222,7 +223,7 @@ server_defs = {
 |--------|--------|-------------|
 | Manage servers | `<Leader>cm` or `:Mason` | Open Mason |
 | Check status | `:LspInfo` | See running servers |
-| Restart LSP | `:LspRestart` | Restart all servers |
-| Stop LSP | `:LspStop` | Stop LSP servers |
+| Restart LSP | `:lsp restart` | Restart the current buffer's servers |
+| Stop LSP | `:lsp stop` | Stop the current buffer's servers |
 | Mason logs | `:MasonLog` | Debug installation issues |
 | LSP logs | `:LspLog` | Debug LSP issues |

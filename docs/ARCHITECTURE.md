@@ -6,12 +6,13 @@
 
 `init.lua` runs these steps in order:
 
-1. `config.options`, then `personal.options` if `lua/personal/options.lua` exists.
-2. `config.keymaps`.
-3. Bootstrap `lazy.nvim` into `stdpath("data")/lazy/lazy.nvim` if it is missing.
-4. `require("lazy").setup` with the spec list `{ { import = "plugins" } }`. If `lua/personal/plugins` exists, `{ import = "personal.plugins" }` is inserted at index 2, after the base plugins.
-5. `config.usercmds`, then `config.autocmds`.
-6. `personal.init` if `lua/personal/init.lua` exists.
+1. Stop with an error if Neovim is older than the supported minimum. See [Neovim versions](#neovim-versions).
+2. `config.options`, then `personal.options` if `lua/personal/options.lua` exists.
+3. `config.keymaps`.
+4. Bootstrap `lazy.nvim` into `stdpath("data")/lazy/lazy.nvim` if it is missing.
+5. `require("lazy").setup` with the spec list `{ { import = "plugins" } }`. If `lua/personal/plugins` exists, `{ import = "personal.plugins" }` is inserted at index 2, after the base plugins.
+6. `config.usercmds`, then `config.autocmds`.
+7. `personal.init` if `lua/personal/init.lua` exists.
 
 Existence checks use `Utils.config_path_exists` in `lua/config/utils.lua`, so a missing personal file is skipped silently.
 
@@ -62,6 +63,21 @@ Two lockfiles pin plugins and tools, and the personal overlay keeps its own plug
 - **`folke/lazy.nvim`** is itself pinned to stable releases in `lua/plugins/utils.lua` and is excluded from updates.
 
 Run `:Lazy` to update plugins, and commit the changed lockfile with the change that needed it.
+
+## Neovim versions
+
+The configuration supports the latest stable Neovim release and the one before it, now 0.13 and 0.12. `lua/config/utils/compat.lua` holds that window. The `smoke` job in `.github/workflows/lint.yml` runs on both releases, and on nightly, which can fail without failing the build.
+
+- Code outside `compat.lua` uses only what the minimum version provides, and does not check the Neovim version.
+- Behavior that needs a newer version goes in `compat.lua`, with a fallback for the minimum. For example, `highlight_yank_and_put()` also highlights pasted text on 0.13.
+- `compat.notes()` lists behavior that differs between supported versions, and `:checkhealth braintree-neovim` shows it. Today that is `Q`: on 0.12 it replays the last recorded macro, and on 0.13 it adds cursors (`:h multicursor`).
+- On an older version, `init.lua` shows an error and loads nothing else.
+
+When a new stable release ships:
+
+1. In `compat.lua`, set `latest_stable` to the new release and `minimum` to the one before it.
+2. Delete the fallbacks and notes for the dropped version from `compat.lua`, and update `scripts/ci/check_compat.lua`.
+3. Update the matrix in `.github/workflows/lint.yml` and the supported versions in `README.md`.
 
 ## Checking the configuration
 

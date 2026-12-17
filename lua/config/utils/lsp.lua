@@ -153,6 +153,14 @@ local java_misses = {}
 -- while still picking up a JDK installed mid-session.
 local JAVA_MISS_TTL_MS = 30000
 
+--- The project root for a Java file or buffer: the nearest directory with a Gradle or Maven
+--- wrapper, else the git repository, else nil.
+---@param source integer|string buffer number or file path
+---@return string?
+function M.java_root(source)
+    return vim.fs.root(source, { { "gradlew", "mvnw" }, ".git" })
+end
+
 --- Returns the home of the first mise-managed JDK among `versions`, or nil when mise has none.
 --- Found JDKs are cached for the session, misses for JAVA_MISS_TTL_MS.
 ---@param versions string[]
@@ -191,6 +199,11 @@ local function set_keymap(modes, lhs, rhs, set_opts)
     vim.keymap.set(modes, lhs, rhs, vim.tbl_deep_extend("force", defaults, set_opts or {}))
 end
 
+---@param bufnr integer
+local function open_diagnostic_float(_, bufnr)
+    vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+end
+
 --- Sets the keymaps that don't need an attached server (diagnostics, :LspInfo). They are
 --- global, so they also work in buffers whose server failed to start.
 --- @param opts table nvim-lspconfig opts (uses `keymap`)
@@ -202,6 +215,8 @@ function M.setup_keymaps(opts)
     pcall(vim.keymap.del, "n", "gri")
     pcall(vim.keymap.del, "n", "grn")
     pcall(vim.keymap.del, "n", "grr")
+    pcall(vim.keymap.del, "n", "grt")
+    pcall(vim.keymap.del, "n", "grx")
 
     set_keymap(
         "n",
@@ -212,13 +227,13 @@ function M.setup_keymaps(opts)
     set_keymap(
         "n",
         opts.keymap.jump_to_prev_diagnostic,
-        function() vim.diagnostic.jump({ count = -1, float = true }) end,
+        function() vim.diagnostic.jump({ count = -1, on_jump = open_diagnostic_float }) end,
         { desc = "LSP: jump to previous [d]iagnostic" }
     )
     set_keymap(
         "n",
         opts.keymap.jump_to_next_diagnostic,
-        function() vim.diagnostic.jump({ count = 1, float = true }) end,
+        function() vim.diagnostic.jump({ count = 1, on_jump = open_diagnostic_float }) end,
         { desc = "LSP: jump to next [d]iagnostic" }
     )
     set_keymap(
@@ -478,7 +493,7 @@ function M.setup_buffer_keymaps(opts)
             for _, map in ipairs(maps) do
                 local current = vim.fn.maparg(map.lhs, map.mode, false, true)
                 if current.buffer == 1 and current.callback == map.callback then
-                    vim.keymap.del(map.mode, map.lhs, { buffer = buf })
+                    vim.keymap.del(map.mode, map.lhs, { buf = buf })
                 end
             end
         end)
@@ -503,7 +518,7 @@ function M.setup_buffer_keymaps(opts)
                 for _, mode in ipairs(keymap.modes) do
                     if mode == "i" then
                         if supported then
-                            set_keymap(mode, keymap.lhs, keymap.rhs, { buffer = buf, desc = keymap.desc })
+                            set_keymap(mode, keymap.lhs, keymap.rhs, { buf = buf, desc = keymap.desc })
                             maps[#maps + 1] = { mode = mode, lhs = keymap.lhs, callback = keymap.rhs }
                         end
                     else
@@ -521,7 +536,7 @@ function M.setup_buffer_keymaps(opts)
                                 notify_unavailable(buf, keymap, expected or {})
                             end
                         end
-                        set_keymap(mode, keymap.lhs, callback, { buffer = buf, desc = desc })
+                        set_keymap(mode, keymap.lhs, callback, { buf = buf, desc = desc })
                         maps[#maps + 1] = { mode = mode, lhs = keymap.lhs, callback = callback }
                     end
                 end

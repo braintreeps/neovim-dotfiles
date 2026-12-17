@@ -104,23 +104,19 @@ check(sorbet_root_for(typed .. "/app/models/thing.rb") == nil, "sorbet skips pro
 has_bundle = true
 check(vim.deep_equal(sorbet.filetypes, { "ruby" }), "sorbet only considers Ruby buffers")
 
--- Sorbet's cmd: the project root and its Gemfile, with or without the config argument
-local started = {}
+-- Sorbet's cmd: the project root and its Gemfile
+local started
 local rpc_start = vim.lsp.rpc.start
 vim.lsp.rpc.start = function(cmd, _, spawn)
-    started[#started + 1] = { cmd = cmd, cwd = spawn.cwd, gemfile = spawn.env and spawn.env.BUNDLE_GEMFILE }
+    started = { cmd = cmd, cwd = spawn.cwd, gemfile = spawn.env and spawn.env.BUNDLE_GEMFILE }
     return {}
 end
 sorbet.cmd({}, { root_dir = typed })
-vim.api.nvim_set_current_buf(buffer_for(typed .. "/app/models/other.rb"))
-sorbet.cmd({}) -- Neovim before 0.11.3 calls cmd without the config
 vim.lsp.rpc.start = rpc_start
-for i, label in ipairs({ "with config", "without config" }) do
-    local s = started[i] or {}
-    check(vim.deep_equal(s.cmd, { "bundle", "exec", "srb", "tc", "--lsp" }), "sorbet cmd " .. label)
-    check(s.cwd == typed, "sorbet runs in the project root " .. label)
-    check(s.gemfile == typed .. "/Gemfile", "sorbet uses the project's Gemfile " .. label)
-end
+started = started or {}
+check(vim.deep_equal(started.cmd, { "bundle", "exec", "srb", "tc", "--lsp" }), "sorbet cmd")
+check(started.cwd == typed, "sorbet runs in the project root")
+check(started.gemfile == typed .. "/Gemfile", "sorbet uses the project's Gemfile")
 
 -- enable_server: a definition set to false (e.g. in a personal config) turns the server off
 local configured, enabled = {}, {}

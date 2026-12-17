@@ -148,7 +148,7 @@ local jdtls = {
 
             local config = {
                 cmd = cmd,
-                root_dir = vim.fs.root(bufnr, { "gradlew", ".git", "mvnw" }),
+                root_dir = Utils.lsp.java_root(bufnr),
                 settings = {
                     java = {
                         completion = {

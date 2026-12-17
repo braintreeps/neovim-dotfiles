@@ -12,6 +12,10 @@ A spec with no trigger also loads at startup. `init.lua` does not set `defaults.
 
 Put the spec in the file that matches its purpose (see [Where a new plugin spec goes](./docs/ARCHITECTURE.md#where-a-new-plugin-spec-goes)). Do not edit `lazy-lock.json` by hand. Update it through `:Lazy`, and commit it with the change that required it.
 
+## Neovim versions
+
+Changes must work on every supported Neovim version. Write them against the minimum version, and put anything that needs a newer one in `lua/config/utils/compat.lua` with a fallback. See [Neovim versions](./docs/ARCHITECTURE.md#neovim-versions).
+
 ## Comments
 
 Default to no inline comments. Explain why a change was made in the commit message or PR description. Add a short comment only when a reader could not reconstruct something on their own, such as a non-obvious invariant, a workaround for a specific external bug, or a footgun.

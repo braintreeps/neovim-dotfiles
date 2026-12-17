@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        nvim: [v0.11.7, nightly]
+        nvim: [v0.12.7, v0.13.0, nightly]
 
     steps:
       - uses: actions/checkout@v4
@@ -81,6 +81,9 @@ jobs:
 
       - name: Load config modules
         run: nvim --headless -l scripts/ci/smoke.lua
+
+      - name: Check Neovim version support
+        run: nvim --headless -l scripts/ci/check_compat.lua
 
       - name: Check LSP contract
         run: nvim --headless -l scripts/ci/check_contract.lua

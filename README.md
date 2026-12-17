@@ -7,7 +7,8 @@ These dotfiles incorporate many of the same features that exist in our
 available in Neovim!
 
 > [!IMPORTANT]
-> **We are currently supporting Neovim >= 0.11**.
+> **We support Neovim 0.13, the latest stable release, and 0.12, the release before it.**
+> Older versions stop at startup with an error. See [Neovim versions](./docs/ARCHITECTURE.md#neovim-versions).
 
 <img width="1215" height="1148" alt="image" src="https://github.com/user-attachments/assets/fc1dd4e9-4724-4546-9c01-ae0a69efaa4f" />
 <img width="1215" height="1148" alt="image" src="https://github.com/user-attachments/assets/a8c83bf4-a6be-4102-9497-52eb24ae2c04" />

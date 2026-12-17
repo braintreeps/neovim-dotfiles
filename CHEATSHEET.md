@@ -375,7 +375,7 @@ This cheatsheet is automatically generated. It includes all keymaps from:
 
 | Keymap | Mode | Description | Source |
 |--------|------|-------------|--------|
-| `<leader>cm` | `n` | Mason | [`lua/plugins/lsp.lua:290`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/lsp.lua#L290) |
+| `<leader>cm` | `n` | Mason | [`lua/plugins/lsp.lua:288`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/lsp.lua#L288) |
 
 ## Plugin: neo-tree.nvim
 
@@ -678,7 +678,7 @@ This cheatsheet is automatically generated. It includes all keymaps from:
 | `<leader>uT` | `n` | Toggle Treesitter Highlighting | [`lua/config/keymaps.lua:202`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/config/keymaps.lua#L202) |
 | `<leader>cc` | `n` `v` | Comment the current line/Comment the highlighted lines | [`lua/config/keymaps.lua:212`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/config/keymaps.lua#L212) |
 | `<tab>` | `v` | Align markdown table | [`lua/plugins/coding.lua:208`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/coding.lua#L208) |
-| `<Bar>` | `n` | Select and align markdown table | [`lua/plugins/coding.lua:214`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/coding.lua#L214) |
+| `<Bar>` | `n` | Select and align markdown table | [`lua/plugins/coding.lua:209`](https://github.com/braintreeps/neovim-dotfiles/blob/main/lua/plugins/coding.lua#L209) |
 
 ## Ruby
 

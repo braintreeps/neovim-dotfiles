@@ -4,7 +4,8 @@
 -- Run from the repo root: nvim --clean --headless -l scripts/ci/check_lsp_keymaps.lua
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 vim.opt.rtp:prepend(root)
--- `nvim -l` on 0.11 runs this before ftplugins are enabled; the ftplugin/sql.lua check needs them
+-- `nvim -l` without --clean, as CI runs it, starts with filetype plugins off; the ftplugin/sql.lua
+-- check needs them
 vim.cmd("filetype plugin on")
 
 local lsp_utils = require("config.utils.lsp")
@@ -95,6 +96,40 @@ end
 
 lsp_utils.setup_keymaps(opts)
 
+-- Neovim's default gr* keymaps are removed, so the buffer-local gr doesn't wait for a longer match
+for _, lhs in ipairs({ "gra", "gri", "grn", "grr", "grt", "grx" }) do
+    check(vim.fn.maparg(lhs, "n") == "", "Neovim's default " .. lhs .. " keymap is removed")
+end
+
+-- ]d jumps to the next diagnostic and opens its float, without a deprecated diagnostic option
+local deprecated = {}
+local deprecate = vim.deprecate
+vim.deprecate = function(name)
+    deprecated[#deprecated + 1] = name
+end
+local diag_buf = vim.api.nvim_create_buf(true, false)
+vim.api.nvim_set_current_buf(diag_buf)
+vim.api.nvim_buf_set_lines(diag_buf, 0, -1, false, { "one", "two" })
+vim.diagnostic.set(vim.api.nvim_create_namespace("check_lsp_keymaps"), diag_buf, {
+    { lnum = 1, col = 0, message = "broken", severity = vim.diagnostic.severity.ERROR },
+})
+vim.api.nvim_win_set_cursor(0, { 1, 0 })
+vim.fn.maparg("]d", "n", false, true).callback()
+local function floats()
+    return vim.tbl_filter(function(win)
+        return vim.api.nvim_win_get_config(win).relative ~= ""
+    end, vim.api.nvim_list_wins())
+end
+check(vim.api.nvim_win_get_cursor(0)[1] == 2, "]d moves to the next diagnostic")
+wait_for(function()
+    return #floats() == 1
+end, "]d to open the diagnostic float")
+check(#deprecated == 0, "]d uses no deprecated option: " .. table.concat(deprecated, ", "))
+for _, win in ipairs(floats()) do
+    vim.api.nvim_win_close(win, true)
+end
+vim.deprecate = deprecate
+
 -- A buffer that already had FileType when setup runs (as when opened from the command line)
 local early = vim.api.nvim_create_buf(true, false)
 vim.bo[early].filetype = "java"
@@ -163,7 +198,7 @@ check(mapping(buf, "gd") == nil and mapping(buf, "K") == nil, "keymaps removed w
 -- before this module's FileType autocmd runs, and a user mapping replaces K
 local sql_buf = vim.api.nvim_create_buf(true, false)
 vim.bo[sql_buf].filetype = "ruby"
-vim.keymap.set("n", "K", "<Nop>", { buffer = sql_buf, desc = "user K" })
+vim.keymap.set("n", "K", "<Nop>", { buf = sql_buf, desc = "user K" })
 vim.bo[sql_buf].filetype = "sql"
 local sql_gd = mapping(sql_buf, "gd")
 check(sql_gd and sql_gd.desc:find("^SQL:"), "ftplugin/sql.lua gd survives a ruby -> sql filetype change")
