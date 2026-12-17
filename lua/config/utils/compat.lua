@@ -55,11 +55,11 @@ function M.notes(version)
         return {}
     elseif status == "previous" then
         return {
-            "On 0.13, Q adds cursors (:h multicursor) instead of replaying the last recorded macro. Replay macros there with @{register}, or @@ to repeat the last one.",
+            "On 0.13, Q adds cursors instead of replaying the last recorded macro (see |multicursor|). Replay macros there with @{register}, or @@ to repeat the last one.",
         }
     end
     return {
-        "Q adds cursors (:h multicursor). On 0.12 it replays the last recorded macro; here, replay macros with @{register}, or @@ to repeat the last one.",
+        "Q adds cursors (see |multicursor|). On 0.12 it replays the last recorded macro; here, replay macros with @{register}, or @@ to repeat the last one.",
     }
 end
 

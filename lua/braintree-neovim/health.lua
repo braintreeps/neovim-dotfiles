@@ -9,16 +9,22 @@ local config_dir = vim.fn.stdpath("config")
 
 local function check_version()
     health.start("Neovim version")
-    local v = vim.version()
-    local version = ("%d.%d.%d"):format(v.major, v.minor, v.patch)
-    if vim.fn.has("nvim-0.11") == 1 then
-        health.ok("Neovim " .. version)
-        return true
+    local status, message = Utils.compat.status()
+    local upgrade = { "Upgrade Neovim, for example from https://github.com/neovim/neovim/releases" }
+    if status == "unsupported" then
+        health.error(message, upgrade)
+        return false
     end
-    health.error("Neovim " .. version .. " is too old; 0.11 or newer is required", {
-        "Upgrade Neovim, for example from https://github.com/neovim/neovim/releases",
-    })
-    return false
+    if status == "previous" then
+        health.warn(message, upgrade)
+    else
+        health.ok(message)
+    end
+    local note = status == "previous" and health.warn or health.info
+    for _, text in ipairs(Utils.compat.notes()) do
+        note(text)
+    end
+    return true
 end
 
 local function check_executables()
