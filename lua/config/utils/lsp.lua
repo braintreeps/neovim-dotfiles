@@ -480,7 +480,7 @@ function M.setup_buffer_keymaps(opts)
             for _, map in ipairs(maps) do
                 local current = vim.fn.maparg(map.lhs, map.mode, false, true)
                 if current.buffer == 1 and current.callback == map.callback then
-                    vim.keymap.del(map.mode, map.lhs, { buffer = buf })
+                    vim.keymap.del(map.mode, map.lhs, { buf = buf })
                 end
             end
         end)
@@ -505,7 +505,7 @@ function M.setup_buffer_keymaps(opts)
                 for _, mode in ipairs(keymap.modes) do
                     if mode == "i" then
                         if supported then
-                            set_keymap(mode, keymap.lhs, keymap.rhs, { buffer = buf, desc = keymap.desc })
+                            set_keymap(mode, keymap.lhs, keymap.rhs, { buf = buf, desc = keymap.desc })
                             maps[#maps + 1] = { mode = mode, lhs = keymap.lhs, callback = keymap.rhs }
                         end
                     else
@@ -523,7 +523,7 @@ function M.setup_buffer_keymaps(opts)
                                 notify_unavailable(buf, keymap, expected or {})
                             end
                         end
-                        set_keymap(mode, keymap.lhs, callback, { buffer = buf, desc = desc })
+                        set_keymap(mode, keymap.lhs, callback, { buf = buf, desc = desc })
                         maps[#maps + 1] = { mode = mode, lhs = keymap.lhs, callback = callback }
                     end
                 end

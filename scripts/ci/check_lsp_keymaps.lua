@@ -168,7 +168,7 @@ check(mapping(buf, "gd") == nil and mapping(buf, "K") == nil, "keymaps removed w
 -- before this module's FileType autocmd runs, and a user mapping replaces K
 local sql_buf = vim.api.nvim_create_buf(true, false)
 vim.bo[sql_buf].filetype = "ruby"
-vim.keymap.set("n", "K", "<Nop>", { buffer = sql_buf, desc = "user K" })
+vim.keymap.set("n", "K", "<Nop>", { buf = sql_buf, desc = "user K" })
 vim.bo[sql_buf].filetype = "sql"
 local sql_gd = mapping(sql_buf, "gd")
 check(sql_gd and sql_gd.desc:find("^SQL:"), "ftplugin/sql.lua gd survives a ruby -> sql filetype change")

@@ -214,7 +214,7 @@ return {
                                 vim.keymap.set({ "n", "x", "o" }, key, function()
                                     require("nvim-treesitter-textobjects.move")[method](query, "textobjects")
                                 end, {
-                                    buffer = ev.buf,
+                                    buf = ev.buf,
                                     desc = desc,
                                     silent = true,
                                 })

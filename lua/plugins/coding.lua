@@ -205,17 +205,12 @@ return {
             vim.api.nvim_create_autocmd("FileType", {
                 pattern = "markdown",
                 callback = function()
-                    vim.keymap.set(
-                        "v",
-                        "<tab>",
-                        ":EasyAlign*<Bar><CR>",
-                        { buffer = true, desc = "Align markdown table" }
-                    )
+                    vim.keymap.set("v", "<tab>", ":EasyAlign*<Bar><CR>", { buf = 0, desc = "Align markdown table" })
                     vim.keymap.set(
                         "n",
                         "<Bar>",
                         "vip :EasyAlign*<Bar><CR>",
-                        { buffer = true, desc = "Select and align markdown table" }
+                        { buf = 0, desc = "Select and align markdown table" }
                     )
                 end,
             })
