@@ -584,6 +584,7 @@ Vim macros basically let you record a sequence of normal mode commands and then 
   - *This command can also take a count, for example `10@a` will play the `a` macro 10 times*
 - `@@` - repeat the last played macro
   - *Also takes a count - `10@@` to replay the last macro 10 more times*
+- `Q` - on Neovim 0.12, replay the last recorded macro. On 0.13, `Q` adds cursors instead (`:help multicursor`), so use `@<register>` or `@@` there
 
 Let's take a look at a basic example:
 ```ruby

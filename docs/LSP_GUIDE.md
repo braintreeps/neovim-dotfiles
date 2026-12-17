@@ -43,6 +43,7 @@ When you first open a file in a supported language, the LSP server is automatica
 ### Manual Management
 - **`:Mason`** / **`<Leader>cm`** - Open Mason to manage language servers
 - **`:LspInfo`** - See which servers are running for current file
+- **`:lsp restart`**, **`:lsp stop`**, **`:lsp enable`**, **`:lsp disable`** - Neovim's built-in commands for managing servers (`:help :lsp`)
 
 ## Adding New Languages
 
@@ -178,7 +179,7 @@ opts = {
 1. Run `:checkhealth braintree-neovim`. It validates the `server_defs` and `filetype_tooling` contract and reports servers that are named but not defined
 2. Check if server is installed: `<Leader>cm` and make sure your server is in the "Installed" section
 3. Check if server is running: `:LspInfo`
-4. Restart LSP: `:LspRestart`
+4. Restart LSP: `:LspRestart`, or Neovim's built-in `:lsp restart`
 5. Check LSP logs for issues: `:LspLog`
 
 ### Server Won't Install?
@@ -222,7 +223,7 @@ server_defs = {
 |--------|--------|-------------|
 | Manage servers | `<Leader>cm` or `:Mason` | Open Mason |
 | Check status | `:LspInfo` | See running servers |
-| Restart LSP | `:LspRestart` | Restart all servers |
-| Stop LSP | `:LspStop` | Stop LSP servers |
+| Restart LSP | `:LspRestart` or `:lsp restart` | Restart all servers |
+| Stop LSP | `:LspStop` or `:lsp stop` | Stop LSP servers |
 | Mason logs | `:MasonLog` | Debug installation issues |
 | LSP logs | `:LspLog` | Debug LSP issues |
