@@ -153,6 +153,14 @@ local java_misses = {}
 -- while still picking up a JDK installed mid-session.
 local JAVA_MISS_TTL_MS = 30000
 
+--- The project root for a Java file or buffer: the nearest directory with a Gradle or Maven
+--- wrapper, else the git repository, else nil.
+---@param source integer|string buffer number or file path
+---@return string?
+function M.java_root(source)
+    return vim.fs.root(source, { { "gradlew", "mvnw" }, ".git" })
+end
+
 --- Returns the home of the first mise-managed JDK among `versions`, or nil when mise has none.
 --- Found JDKs are cached for the session, misses for JAVA_MISS_TTL_MS.
 ---@param versions string[]
