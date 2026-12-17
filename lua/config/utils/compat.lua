@@ -18,42 +18,54 @@ local function format(version)
     return text
 end
 
----@alias CompatStatus "unsupported"|"previous"|"latest"|"development"
+---@alias CompatStatus "unsupported"|"previous"|"latest"|"newer"|"development"
 
---- Where `version` sits in the support window, with a message saying so.
+---@param version vim.Version
+---@return boolean
+local function before_latest(version)
+    return vim.version.lt({ version.major, version.minor, 0 }, vim.version.parse(M.latest_stable))
+end
+
+--- Where `version` sits in the support window, with a message saying so. A prerelease sorts
+--- before its release, so 0.12.0-dev is unsupported.
 ---@param version? vim.Version defaults to the running Neovim
 ---@return CompatStatus status
 ---@return string message
 function M.status(version)
     version = version or vim.version()
-    local release = { version.major, version.minor, 0 }
+    local text = format(version)
     local latest = vim.version.parse(M.latest_stable)
-    if vim.version.lt(release, vim.version.parse(M.minimum)) then
-        return "unsupported",
-            ("Neovim %s is not supported. This config needs %s or newer."):format(format(version), M.minimum)
-    elseif vim.version.lt(release, latest) then
+    if vim.version.lt(version, vim.version.parse(M.minimum)) then
+        return "unsupported", ("Neovim %s is not supported. This config needs %s or newer."):format(text, M.minimum)
+    elseif version.prerelease then
+        return "development",
+            ("Neovim %s is a development build. Only releases are supported; nightly is tested, but its failures don't block merges."):format(
+                text
+            )
+    elseif before_latest(version) then
         return "previous",
             ("Neovim %s is the previous stable release. Support ends when the next stable release ships, so upgrade to %s."):format(
-                format(version),
+                text,
                 M.latest_stable
             )
-    elseif vim.version.gt(release, latest) then
-        return "development",
-            ("Neovim %s is a development build. It's tested, but test failures on it don't block merges."):format(
-                format(version)
+    elseif vim.version.gt({ version.major, version.minor, 0 }, latest) then
+        return "newer",
+            ("Neovim %s is newer than %s, the latest release this config is tested on. Report anything that breaks."):format(
+                text,
+                M.latest_stable
             )
     end
-    return "latest", ("Neovim %s is the latest stable release."):format(format(version))
+    return "latest", ("Neovim %s is the latest stable release."):format(text)
 end
 
 --- Behavior that differs between supported versions, described for someone running `version`.
 ---@param version? vim.Version defaults to the running Neovim
 ---@return string[]
 function M.notes(version)
-    local status = M.status(version)
-    if status == "unsupported" then
+    version = version or vim.version()
+    if M.status(version) == "unsupported" then
         return {}
-    elseif status == "previous" then
+    elseif before_latest(version) then
         return {
             "On 0.13, Q adds cursors instead of replaying the last recorded macro (see |multicursor|). Replay macros there with @{register}, or @@ to repeat the last one.",
         }

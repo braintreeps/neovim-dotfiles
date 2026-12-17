@@ -17,6 +17,10 @@ local function check_version()
     end
     if status == "previous" then
         health.warn(message, upgrade)
+    elseif status == "newer" then
+        health.warn(message, { "Open an issue or PR for anything that breaks on this release" })
+    elseif status == "development" then
+        health.info(message)
     else
         health.ok(message)
     end
