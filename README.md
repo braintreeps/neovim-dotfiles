@@ -87,9 +87,13 @@ mv ~/.config/nvim{,.bak}
 ```
 
 - Clone the dotfiles
+  - Clone a released version rather than the moving `main` branch so an update
+    cannot unexpectedly introduce untested changes. This example pins `v0.2.0`;
+    choose another release tag if needed.
 
 ```sh
-git clone git@github.com:braintreeps/neovim-dotfiles.git ~/.config/nvim
+git clone --branch v0.2.0 --single-branch \
+  git@github.com:braintreeps/neovim-dotfiles.git ~/.config/nvim
 ```
 
 - Start Neovim!
@@ -114,7 +118,8 @@ one out, you can bootstrap the dotfiles as follows:
 1. Clone the repo to a different directory (e.g. `~/.config/btnvim`):
 
 ```sh
-git clone https://github.com/braintreeps/neovim-dotfiles ~/.config/btnvim
+git clone --branch v0.2.0 --single-branch \
+  https://github.com/braintreeps/neovim-dotfiles ~/.config/btnvim
 ```
 
 2. Tell Neovim to use your custom folder for dotfiles:
