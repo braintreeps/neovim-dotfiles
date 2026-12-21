@@ -24,8 +24,17 @@ local function before_latest(version)
     return vim.version.lt({ version.major, version.minor, 0 }, vim.version.parse(M.latest_stable))
 end
 
+---@param version vim.Version
+---@return boolean
+local function before_minimum(version)
+    return vim.version.lt(
+        { version.major, version.minor, 0 },
+        vim.version.parse(M.minimum)
+    )
+end
+
 --- Where `version` sits in the support window, with a message saying so. A prerelease sorts
---- before its release, so 0.12.0-dev is unsupported.
+--- before its release, but development builds on the minimum supported line remain supported.
 ---@param version? vim.Version defaults to the running Neovim
 ---@return CompatStatus status
 ---@return string message
@@ -33,7 +42,7 @@ function M.status(version)
     version = version or vim.version()
     local text = format(version)
     local latest = vim.version.parse(M.latest_stable)
-    if vim.version.lt(version, vim.version.parse(M.minimum)) then
+    if before_minimum(version) then
         return "unsupported", ("Neovim %s is not supported. This config needs %s or newer."):format(text, M.minimum)
     elseif version.prerelease then
         return "development",
